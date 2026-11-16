@@ -101,7 +101,7 @@ export function NeedsAttention({ items, onAction }: NeedsAttentionProps) {
                   <Badge className={`${colors.badge} max-w-[118px] text-center text-[10px] leading-tight`}>
                     {getExpiryLabel(item.expirationDate)}
                   </Badge>
-                  <ItemActions itemId={item.id} itemName={item.name} onAction={onAction} item={item} />
+                  <ItemActions item={item} onAction={onAction} />
                 </div>
               </div>
             </motion.div>

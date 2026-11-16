@@ -185,7 +185,7 @@ ALLOW_DESTRUCTIVE_SEED=1 npm run db:seed
 
 ### Reminder emails
 
-The production server runs an in-process scheduler (`src/instrumentation.ts`) every 15 minutes. Each run emails users whose local time is between 8am and 9pm, who have not had a reminder that local day, and who have active items expiring today through 2 days out. Each send is claimed in the database first (`users.last_reminder_on`), so restarts and multiple instances cannot double-send; retryable Resend failures release the claim for the next run. Time zones come from the browser; until one is reported, `America/New_York` is used.
+The production server runs an in-process scheduler (`src/instrumentation.ts`) every 15 minutes. Each run emails users whose local time is between 8am and 9pm, who have not had a reminder that local day, and who have active items expiring today through 2 days out. Each send is claimed in the database first (`users.last_reminder_on`), so restarts and multiple instances cannot double-send; retryable Resend failures release the claim for the next run. Time zones come from the browser; until one is reported, `America/New_York` is used. Recipe matching uses the same saved zone to decide which items are expiring "today".
 
 Emails include `List-Unsubscribe` one-click headers pointing at `/api/reminders/unsubscribe`, signed with `AUTH_SECRET`, plus a link to the `/unsubscribe` confirmation page. Users can also toggle reminders at `/settings`.
 
@@ -240,22 +240,31 @@ Use a `pg_restore` at least as new as the server version the backup run logs. Gi
 src/
 ├── app/              # Next.js App Router pages & API routes
 │   ├── (public)/     # Cacheable marketing/guides/legal pages plus sign-in
-│   ├── (protected)/  # Authenticated dashboard, pantry, recipes, and stats
+│   ├── (protected)/  # Authenticated dashboard, pantry, recipes, stats, settings, admin
 │   └── api/          # REST API endpoints and Auth.js route handler
 ├── components/       # React components
-│   ├── ui/           # Base UI components
-│   ├── dashboard/    # Dashboard-specific components
-│   ├── pantry/       # Pantry page components
-│   ├── recipes/      # Recipe components
-│   ├── stats/        # Chart components
-│   └── layout/       # App shell, navigation, FAB, and undo toast
+│   ├── ui/           # Base UI components (button, dialog, search input, ...)
+│   ├── layout/       # App shell, navigation, FAB, install prompt, analytics tracker
+│   ├── dashboard/    # Dashboard sections
+│   ├── pantry/       # Pantry list, item dialogs, barcode scanner, undo toast
+│   ├── recipes/      # Recipe cards, detail dialog, search bar
+│   ├── stats/        # Charts
+│   ├── settings/     # Reminder settings
+│   ├── admin/        # Private analytics sections
+│   ├── landing/      # Marketing page sections
+│   ├── foods/        # Food guide sections
+│   └── shared/       # Pieces used by several public pages
+├── hooks/            # Data-loading and form hooks
 ├── db/               # Database layer
 │   ├── schema.ts     # Drizzle ORM schema
 │   ├── index.ts      # Postgres database connection
+│   ├── items.ts      # Pantry item transactions
+│   ├── recipes.ts    # Recipe search, expiring-item matching, suggestions
+│   ├── reminders.ts  # Reminder email run
 │   ├── seed.ts       # Local dev seed script with realistic data
 │   ├── seed-categories.ts # Production-safe global category seed
 │   └── seed-recipes.ts # Production-safe global recipe seed
-├── lib/              # Shared utilities
+├── lib/              # Framework-free logic: validation, dates, matching, guards
 └── types/            # NextAuth type augmentation
 ```
 
@@ -280,8 +289,8 @@ Most application routes are protected by middleware and require an authenticated
 | POST | `/api/items/:id/restore` | Restore a consumed/wasted item to active and remove the latest matching log |
 | GET | `/api/categories` | List food categories |
 | GET | `/api/products/:barcode` | Look up a product by barcode (Open Food Facts, with a UPCitemdb name fallback) for add-item prefill |
-| GET | `/api/recipes` | List recipes with ingredients; supports `search`, `cuisine`, `category`, `maxMinutes`, and `sort`, and annotates each with expiring-ingredient matches |
-| GET | `/api/recipes/suggestions` | Recipes using active items expiring within 5 days |
+| GET | `/api/recipes` | List recipes with ingredients; supports `search`, `cuisine`, `category`, `maxMinutes`, `sort`, and `offset`, and annotates each with expiring-ingredient matches |
+| GET | `/api/recipes/suggestions` | Recipes using active items expiring within 5 days, best match first; `limit` caps the count |
 | GET | `/api/stats` | Waste and consumption statistics |
 | PATCH | `/api/account/settings` | Update reminder emails on/off and the browser time zone |
 | POST | `/api/reminders/unsubscribe?token=` | One-click unsubscribe from reminder emails (public; signed token) |

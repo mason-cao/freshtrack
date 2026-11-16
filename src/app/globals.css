@@ -32,16 +32,9 @@
   --color-terracotta-600: #9a3412;
   --color-terracotta-700: #7c2d12;
 
-  /* Semantic Aliases */
-  --color-primary: #527a52;
-  --color-primary-hover: #3d5e3d;
-  --color-accent: #d97706;
-  --color-danger: #c2410c;
-  --color-surface: #fffdf7;
+  /* Page defaults */
   --color-background: #fbf5e6;
   --color-text-primary: #292524;
-  --color-text-secondary: #6b645f;
-  --color-text-muted: #756e69;
 
   /* Shadows — warmer, slightly stronger so lift is visible
      on the deeper cream canvas. */
@@ -94,21 +87,6 @@
 }
 
 /* Animation Keyframes */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -117,18 +95,6 @@
 @keyframes hairline-in {
   from { transform: scaleX(0); opacity: 0; }
   to { transform: scaleX(1); opacity: 1; }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out;
-}
-
-.animate-slide-up {
-  animation: slideUp 0.4s ease-out;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.3s ease-out;
 }
 
 .animate-shimmer {
@@ -144,15 +110,12 @@
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .animate-slide-up,
-  .animate-scale-in,
   .animate-shimmer,
   .hairline {
     animation: none;
   }
 
-  /* Disable Framer Motion transitions system-wide */
+  /* Collapse every CSS transition and animation */
   * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;

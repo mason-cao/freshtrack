@@ -1,7 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import { AnimatedNumber, WasteRateRing } from "@/components/stats/waste-rate-ring";
+import { AnimatedNumber } from "@/components/ui/animated-number";
+import { WasteRateRing } from "@/components/stats/waste-rate-ring";
 import {
   Card,
   CardContent,
@@ -9,8 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { WasteChart } from "@/components/stats/waste-chart";
-import { CategoryBreakdown } from "@/components/stats/category-breakdown";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -26,6 +27,16 @@ import { getUseRate, type StatsSummary } from "@/lib/stats-summary";
 import { useResource } from "@/hooks/use-resource";
 
 const loadStats = (signal: AbortSignal) => fetchJson<StatsSummary>("/api/stats", { signal });
+
+// The charting library is the heaviest code on this page; load it alongside
+// the stats request instead of holding up the first render.
+const MonthlyBarChart = dynamic(
+  () => import("@/components/stats/monthly-bar-chart").then((module) => module.MonthlyBarChart),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[300px] xl:h-[420px] 2xl:h-[500px]" />,
+  }
+);
 
 const container = {
   hidden: { opacity: 0 },
@@ -234,7 +245,7 @@ export default function StatsPage() {
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-5 xl:p-6">
-            <WasteChart data={stats.monthly} />
+            <MonthlyBarChart data={stats.monthly} variant="items" />
           </CardContent>
         </Card>
 
@@ -253,7 +264,7 @@ export default function StatsPage() {
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-5 xl:p-6">
-            <CategoryBreakdown data={stats.monthly} />
+            <MonthlyBarChart data={stats.monthly} variant="value" />
           </CardContent>
         </Card>
       </motion.div>

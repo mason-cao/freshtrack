@@ -6,6 +6,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ complete: vi.fn() }));
 vi.mock("@/lib/pantry-actions", () => ({ completePantryItem: mocks.complete }));
 import { ItemActions } from "./item-actions";
+import type { PantryItem } from "@/lib/pantry";
+
+const milk: PantryItem = {
+  id: 4,
+  name: "Milk",
+  categoryId: null,
+  categoryName: null,
+  categoryIcon: null,
+  quantity: 1,
+  unit: "carton",
+  purchaseDate: "2026-05-01",
+  expirationDate: "2026-05-10",
+  costEstimate: null,
+  notes: null,
+  createdAt: "2026-05-01T12:00:00.000Z",
+};
 
 let root: Root;
 let container: HTMLDivElement;
@@ -39,7 +55,7 @@ describe("ItemActions", () => {
     mocks.complete.mockResolvedValueOnce(outcome);
     const onAction = vi.fn();
 
-    await act(async () => root.render(<ItemActions itemId={4} itemName="Milk" onAction={onAction} />));
+    await act(async () => root.render(<ItemActions item={milk} onAction={onAction} />));
     await act(async () => button(label)!.click());
 
     expect(mocks.complete).toHaveBeenCalledExactlyOnceWith(outcome);
@@ -50,7 +66,7 @@ describe("ItemActions", () => {
     mocks.complete.mockRejectedValueOnce(new Error("Item is already marked as consumed."));
     const onAction = vi.fn();
 
-    await act(async () => root.render(<ItemActions itemId={4} itemName="Milk" onAction={onAction} />));
+    await act(async () => root.render(<ItemActions item={milk} onAction={onAction} />));
     await act(async () => button("Used")!.click());
 
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(

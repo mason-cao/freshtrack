@@ -22,7 +22,6 @@ export function DashboardSkeleton() {
       </div>
 
       <div className="xl:col-span-7 space-y-6">
-
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Skeleton className="h-24 xl:h-28 rounded-xl" />
           <Skeleton className="h-24 xl:h-28 rounded-xl" />
