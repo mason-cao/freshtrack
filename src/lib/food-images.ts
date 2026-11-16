@@ -34,6 +34,7 @@ const foodImageMap: Record<string, string> = {
   cauliflower: u("photo-1459411552884-841db9b3cc2a"),
   asparagus: u("photo-1540420773420-3366772f4999"),
   zucchini: u("photo-1604977042946-1eecc30f269e"),
+  eggplant: u("photo-1604977042946-1eecc30f269e"),
   squash: u("photo-1604977042946-1eecc30f269e"),
   celery: u("photo-1576045057995-568f588f82fb"),
   corn: u("photo-1540420773420-3366772f4999"),
@@ -46,6 +47,7 @@ const foodImageMap: Record<string, string> = {
   blueberr: u("photo-1498557850523-fd3d118b962e"),
   raspberr: u("photo-1498557850523-fd3d118b962e"),
   blackberr: u("photo-1498557850523-fd3d118b962e"),
+  cranberr: u("photo-1498557850523-fd3d118b962e"),
   apple: u("photo-1560806887-1e4cd0b6cbd6"),
   banana: u("photo-1571771894821-ce9b6c11b08e"),
   orange: u("photo-1547514701-42782101795e"),
@@ -64,6 +66,7 @@ const foodImageMap: Record<string, string> = {
   // ─── Dairy & eggs ────────────────────────────────────────
   yogurt: u("photo-1488477181946-6428a0291777"),
   milk: u("photo-1563636619-e9143da7973b"),
+  buttermilk: u("photo-1563636619-e9143da7973b"),
   cream: u("photo-1488477181946-6428a0291777"),
   "sour cream": u("photo-1488477181946-6428a0291777"),
   butter: u("photo-1589985270826-4b7bb135bc9d"),
@@ -173,7 +176,6 @@ const foodImageMap: Record<string, string> = {
   sandwich: u("photo-1528735602780-2552fd46c7af", 600, 400),
 };
 
-// Category-level fallback images
 const categoryImageMap: Record<string, string> = {
   produce: u("photo-1540420773420-3366772f4999"),
   dairy: u("photo-1563636619-e9143da7973b"),
@@ -187,50 +189,41 @@ const categoryImageMap: Record<string, string> = {
 
 const defaultImage = u("photo-1606787366850-de6330128bfc");
 
-function findMatch(lower: string): string | null {
-  for (const [key, url] of Object.entries(foodImageMap)) {
-    if (lower.includes(key)) return url;
-  }
-  return null;
+// Descriptors rather than foods: used only when nothing more specific matches.
+const GENERIC_KEYS = new Set(["frozen", "canned"]);
+
+// A key matches where a word starts, so "pea" finds "peas" but not "pear" or
+// "spear". The longest match wins, so "peanut butter" beats "butter".
+const imageMatchers = Object.entries(foodImageMap)
+  .map(([key, url]) => ({ key, url, pattern: new RegExp(`\\b${key}`) }))
+  .sort(
+    (a, b) =>
+      Number(GENERIC_KEYS.has(a.key)) - Number(GENERIC_KEYS.has(b.key)) ||
+      b.key.length - a.key.length
+  );
+
+function findMatch(name: string): string | null {
+  const lower = name.toLowerCase();
+  return imageMatchers.find(({ pattern }) => pattern.test(lower))?.url ?? null;
 }
 
-/**
- * Get a stock food image URL for an item name, with optional category fallback.
- */
+/** Stock photo for a pantry item, falling back to its category, then a default. */
 export function getFoodImage(name: string, category?: string | null): string {
-  const lower = name.toLowerCase();
-  const match = findMatch(lower);
-  if (match) return match;
-  if (category) {
-    const catLower = category.toLowerCase();
-    if (categoryImageMap[catLower]) return categoryImageMap[catLower];
-  }
-  return defaultImage;
+  return findMatch(name) ?? categoryImageMap[category?.toLowerCase() ?? ""] ?? defaultImage;
 }
 
-/**
- * Get a stock image for a recipe by name.
- */
+/** Stock photo for a recipe that has no image of its own. */
 export function getRecipeImage(name: string): string {
-  const lower = name.toLowerCase();
-  const match = findMatch(lower);
-  if (match) return match;
-  return defaultImage;
+  return findMatch(name) ?? defaultImage;
 }
 
-/**
- * Get a high-resolution food image for hero contexts (e.g., dashboard hero).
- * Returns a 1500×1200 crop suitable for full-bleed editorial use.
- */
+/** A 1500×1200 crop of an item's photo for full-bleed hero use. */
 export function getHeroImage(name: string, category?: string | null): string {
   const base = getFoodImage(name, category);
   return base.replace(/w=\d+/, "w=1500").replace(/h=\d+/, "h=1200");
 }
 
-/**
- * Get a higher-resolution recipe image for the dashboard "Try Tonight" panel.
- * Aspect ratio leans wide to suit the card's banner crop (~16:9).
- */
+/** A wide (~16:9) crop of a recipe's photo for banner cards. */
 export function getRecipeHeroImage(name: string): string {
   const base = getRecipeImage(name);
   return base.replace(/w=\d+/, "w=1200").replace(/h=\d+/, "h=720");
