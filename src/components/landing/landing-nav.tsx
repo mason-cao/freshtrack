@@ -5,11 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Leaf, ArrowRight } from "lucide-react";
 
-interface LandingNavProps {
-  isAuthenticated: boolean;
-}
-
-export function LandingNav({ isAuthenticated }: LandingNavProps) {
+export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const reduceMotion = useReducedMotion();
 
@@ -21,9 +17,6 @@ export function LandingNav({ isAuthenticated }: LandingNavProps) {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  const ctaHref = isAuthenticated ? "/app" : "/login";
-  const ctaLabel = isAuthenticated ? "Open your kitchen" : "Sign in";
 
   return (
     <header
@@ -67,10 +60,10 @@ export function LandingNav({ isAuthenticated }: LandingNavProps) {
         </nav>
 
         <Link
-          href={ctaHref}
+          href="/login"
           className="inline-flex items-center gap-1.5 rounded-lg bg-sage-500 px-4 py-2 text-sm font-semibold text-warm-white shadow-warm-sm transition-colors duration-200 hover:bg-sage-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
         >
-          {ctaLabel}
+          Sign in
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>

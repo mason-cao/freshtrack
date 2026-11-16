@@ -1,4 +1,4 @@
-import type { FoodPageData } from "@/lib/foods";
+import { foodCategoryLabels, type FoodPageData } from "@/lib/foods";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronRight, Clock, Leaf, ChefHat, AlertTriangle } from "lucide-react";
@@ -44,7 +44,7 @@ export function FoodGuideHero({ food }: { food: FoodPageData }) {
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
           <div className="max-w-2xl">
             <p className="eyebrow text-sage-700">
-              Foods · {food.category.charAt(0).toUpperCase() + food.category.slice(1)}
+              Foods · {foodCategoryLabels[food.category]}
             </p>
             <h1 className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
               {food.h1}

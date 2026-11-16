@@ -1,10 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Leaf } from "lucide-react";
+import { Leaf } from "lucide-react";
+import { SignInLink } from "@/components/shared/sign-in-link";
 import { Reveal } from "./reveal";
-
-interface LandingCtaProps {
-  isAuthenticated: boolean;
-}
 
 const promises = [
   {
@@ -21,10 +18,7 @@ const promises = [
   },
 ];
 
-export function LandingCta({ isAuthenticated }: LandingCtaProps) {
-  const ctaHref = isAuthenticated ? "/app" : "/login";
-  const ctaLabel = isAuthenticated ? "Open your kitchen" : "Sign in with Google";
-
+export function LandingCta() {
   return (
     <section id="free" className="relative isolate overflow-hidden bg-sage-500 text-warm-white">
       <div
@@ -67,13 +61,7 @@ export function LandingCta({ isAuthenticated }: LandingCtaProps) {
         </dl>
 
         <Reveal delay={0.3} className="mt-14 flex flex-wrap items-center gap-4">
-          <Link
-            href={ctaHref}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-warm-white px-6 text-sm font-semibold text-sage-700 shadow-warm-lg transition-all duration-200 hover:translate-y-[-1px] hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-white focus-visible:ring-offset-2 focus-visible:ring-offset-sage-500"
-          >
-            {ctaLabel}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <SignInLink />
           <p className="text-xs text-warm-white">
             By continuing you agree to our{" "}
             <Link href="/terms" className="underline underline-offset-2 hover:text-warm-white">

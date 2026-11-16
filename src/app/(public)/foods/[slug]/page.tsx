@@ -121,7 +121,7 @@ export default async function FoodPage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <LandingNav isAuthenticated={false} />
+      <LandingNav />
 
       <main id="main-content">
         <article>
