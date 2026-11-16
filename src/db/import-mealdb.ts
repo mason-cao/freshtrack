@@ -8,9 +8,10 @@
 
 import "./local-env";
 import { eq } from "drizzle-orm";
-import { closeDb, db } from "./index";
+import { db } from "./index";
 import * as schema from "./schema";
 import { parseMeal, type ParsedRecipe, type RawMeal } from "./mealdb-parse";
+import { runScript } from "./script";
 import { readLimitedJsonBody } from "../lib/request-body";
 import { PRODUCTION_SITE_URL } from "../lib/site-url";
 
@@ -20,20 +21,18 @@ const LETTERS = "abcdefghijklmnopqrstuvwxyz".split("");
 const MAX_MEALDB_RESPONSE_BYTES = 2 * 1024 * 1024;
 
 async function fetchMealsForLetter(letter: string): Promise<RawMeal[]> {
-  try {
-    const response = await fetch(`${SEARCH_URL}${letter}`, {
-      headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!response.ok) return [];
-    const result = await readLimitedJsonBody(response, MAX_MEALDB_RESPONSE_BYTES);
-    const data = (result.ok ? result.body : null) as {
-      meals?: RawMeal[] | null;
-    } | null;
-    return Array.isArray(data?.meals) ? data.meals : [];
-  } catch {
-    return [];
-  }
+  const response = await fetch(`${SEARCH_URL}${letter}`, {
+    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error(`TheMealDB responded with ${response.status}`);
+
+  const result = await readLimitedJsonBody(response, MAX_MEALDB_RESPONSE_BYTES);
+  if (!result.ok) throw new Error(result.error);
+
+  // Letters with no recipes come back as { meals: null }.
+  const meals = (result.body as { meals?: RawMeal[] | null } | null)?.meals;
+  return Array.isArray(meals) ? meals : [];
 }
 
 async function upsertRecipe(parsed: ParsedRecipe): Promise<void> {
@@ -85,39 +84,40 @@ async function upsertRecipe(parsed: ParsedRecipe): Promise<void> {
   });
 }
 
-async function main() {
+runScript(async () => {
   console.log("Importing recipes from TheMealDB…");
   const seen = new Set<string>();
+  const failedLetters: string[] = [];
   let imported = 0;
   let skipped = 0;
 
   for (const letter of LETTERS) {
-    const meals = await fetchMealsForLetter(letter);
-    for (const meal of meals) {
-      const id = (meal.idMeal ?? "").trim();
-      if (!id || seen.has(id)) continue;
-      seen.add(id);
+    try {
+      for (const meal of await fetchMealsForLetter(letter)) {
+        const id = (meal.idMeal ?? "").trim();
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
 
-      const parsed = parseMeal(meal);
-      if (!parsed) {
-        skipped++;
-        continue;
+        const parsed = parseMeal(meal);
+        if (!parsed) {
+          skipped++;
+          continue;
+        }
+        await upsertRecipe(parsed);
+        imported++;
       }
-      await upsertRecipe(parsed);
-      imported++;
+    } catch (error) {
+      failedLetters.push(letter);
+      console.warn(`  Could not import "${letter}": ${error instanceof Error ? error.message : error}`);
     }
     // Be polite to the free API between requests.
     await new Promise((resolve) => setTimeout(resolve, 150));
   }
 
   console.log(`Done. Imported ${imported} recipes (${skipped} skipped by the quality gate).`);
-}
-
-main()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await closeDb();
-  });
+  if (failedLetters.length > 0) {
+    throw new Error(
+      `Recipes starting with ${failedLetters.join(", ")} were not imported. Run the import again to pick them up.`
+    );
+  }
+});
