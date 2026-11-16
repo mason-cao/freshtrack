@@ -25,16 +25,29 @@ const MAX_UTM_LENGTH = 160;
 
 export type AnalyticsEventName = (typeof analyticsEventNames)[number];
 
-export interface AnalyticsEventInput {
+/** Campaign fields stored with each event, keyed to their utm_* query parameter. */
+export const UTM_FIELDS = {
+  utmSource: "utm_source",
+  utmMedium: "utm_medium",
+  utmCampaign: "utm_campaign",
+  utmContent: "utm_content",
+  utmTerm: "utm_term",
+} as const;
+
+export type UtmField = keyof typeof UTM_FIELDS;
+export type UtmValues = Record<UtmField, string | null>;
+
+const utmFieldNames = Object.keys(UTM_FIELDS) as UtmField[];
+
+export function mapUtmFields(value: (field: UtmField) => string | null): UtmValues {
+  return Object.fromEntries(utmFieldNames.map((field) => [field, value(field)])) as UtmValues;
+}
+
+export interface AnalyticsEventInput extends UtmValues {
   eventName: AnalyticsEventName;
   visitorId: string;
   path: string;
   referrer: string | null;
-  utmSource: string | null;
-  utmMedium: string | null;
-  utmCampaign: string | null;
-  utmContent: string | null;
-  utmTerm: string | null;
 }
 
 type ValidationResult =
@@ -128,33 +141,17 @@ export function validateAnalyticsEventPayload(payload: unknown): ValidationResul
   const referrer = normalizedReferrer(payload.referrer);
   if (!referrer.ok) return { ok: false, error: referrer.error };
 
-  const utmSource = optionalText(payload.utmSource, "UTM source", MAX_UTM_LENGTH);
-  if (!utmSource.ok) return { ok: false, error: utmSource.error };
-
-  const utmMedium = optionalText(payload.utmMedium, "UTM medium", MAX_UTM_LENGTH);
-  if (!utmMedium.ok) return { ok: false, error: utmMedium.error };
-
-  const utmCampaign = optionalText(payload.utmCampaign, "UTM campaign", MAX_UTM_LENGTH);
-  if (!utmCampaign.ok) return { ok: false, error: utmCampaign.error };
-
-  const utmContent = optionalText(payload.utmContent, "UTM content", MAX_UTM_LENGTH);
-  if (!utmContent.ok) return { ok: false, error: utmContent.error };
-
-  const utmTerm = optionalText(payload.utmTerm, "UTM term", MAX_UTM_LENGTH);
-  if (!utmTerm.ok) return { ok: false, error: utmTerm.error };
+  const utm = mapUtmFields(() => null);
+  for (const field of utmFieldNames) {
+    // "utm_source" is reported as "UTM source".
+    const label = `UTM ${UTM_FIELDS[field].slice("utm_".length)}`;
+    const result = optionalText(payload[field], label, MAX_UTM_LENGTH);
+    if (!result.ok) return { ok: false, error: result.error };
+    utm[field] = result.value;
+  }
 
   return {
     ok: true,
-    data: {
-      eventName,
-      visitorId,
-      path: path.value,
-      referrer: referrer.value,
-      utmSource: utmSource.value,
-      utmMedium: utmMedium.value,
-      utmCampaign: utmCampaign.value,
-      utmContent: utmContent.value,
-      utmTerm: utmTerm.value,
-    },
+    data: { eventName, visitorId, path: path.value, referrer: referrer.value, ...utm },
   };
 }

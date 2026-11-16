@@ -22,10 +22,9 @@ import { FooterLegal } from "./footer-legal";
 import { InstallPrompt } from "./install-prompt";
 import { AnalyticsTracker } from "./analytics-tracker";
 import { CurrentUserNameProvider } from "./current-user";
-import {
-  notifyPantryUpdated,
-} from "@/lib/pantry-events";
+import { notifyPantryUpdated } from "@/lib/pantry-events";
 import { fetchJson } from "@/lib/api-client";
+import { resetSignedInEvent } from "@/lib/analytics-client";
 import { syncBrowserTimeZone } from "@/lib/time-zone-sync";
 import { PantryUndoToast } from "@/components/pantry/pantry-undo-toast";
 
@@ -53,6 +52,7 @@ export function AppShell({
 
   function handleSignOut() {
     setSigningOut(true);
+    resetSignedInEvent();
     void signOut({ callbackUrl: "/login" });
   }
 

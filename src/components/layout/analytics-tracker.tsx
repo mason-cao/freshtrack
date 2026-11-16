@@ -1,64 +1,53 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   ANALYTICS_HEARTBEAT_INTERVAL_MS,
+  claimSignedInEvent,
   isAnalyticsTrackingPath,
   trackAnalyticsEvent,
   trackPageView,
 } from "@/lib/analytics-client";
 
-const SIGNED_IN_EVENT_KEY = "freshtrack:analytics:signed-in-sent";
+// Returning to the tab pings at most this often, however much the user switches.
+const MIN_PING_GAP_MS = 60 * 1_000;
 
 export function AnalyticsTracker({ isPublicPage }: { isPublicPage: boolean }) {
   const pathname = usePathname();
   const shouldTrackPath = isAnalyticsTrackingPath(pathname);
+  const lastActivityAt = useRef(0);
 
   useEffect(() => {
     if (!shouldTrackPath) return;
     trackPageView();
+    lastActivityAt.current = Date.now();
   }, [pathname, shouldTrackPath]);
 
+  // A page view already counts as activity, so pings only cover time spent on
+  // one page: every few minutes while it is visible, and on return to the tab.
   useEffect(() => {
     if (!shouldTrackPath) return;
 
     function sendHeartbeat() {
-      if (document.visibilityState === "visible") {
-        trackAnalyticsEvent("active_ping");
-      }
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastActivityAt.current < MIN_PING_GAP_MS) return;
+      lastActivityAt.current = Date.now();
+      trackAnalyticsEvent("active_ping");
     }
 
-    function handleVisibilityChange() {
-      if (document.visibilityState === "visible") {
-        sendHeartbeat();
-      }
-    }
-
-    sendHeartbeat();
-    const interval = window.setInterval(
-      sendHeartbeat,
-      ANALYTICS_HEARTBEAT_INTERVAL_MS
-    );
-    document.addEventListener("visibilitychange", handleVisibilityChange);
+    const interval = window.setInterval(sendHeartbeat, ANALYTICS_HEARTBEAT_INTERVAL_MS);
+    document.addEventListener("visibilitychange", sendHeartbeat);
 
     return () => {
       window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("visibilitychange", sendHeartbeat);
     };
   }, [shouldTrackPath]);
 
   useEffect(() => {
     if (isPublicPage || !shouldTrackPath) return;
-
-    try {
-      if (window.localStorage.getItem(SIGNED_IN_EVENT_KEY) === "true") return;
-      window.localStorage.setItem(SIGNED_IN_EVENT_KEY, "true");
-    } catch {
-      return;
-    }
-
-    trackAnalyticsEvent("signed_in");
+    if (claimSignedInEvent()) trackAnalyticsEvent("signed_in");
   }, [isPublicPage, shouldTrackPath]);
 
   useEffect(() => {

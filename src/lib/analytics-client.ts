@@ -1,19 +1,20 @@
-import type { AnalyticsEventName } from "@/lib/analytics-events";
+import {
+  UTM_FIELDS,
+  mapUtmFields,
+  type AnalyticsEventName,
+  type UtmField,
+  type UtmValues,
+} from "@/lib/analytics-events";
 
 const VISITOR_ID_KEY = "freshtrack:analytics:visitor-id";
 const ATTRIBUTION_KEY = "freshtrack:analytics:attribution";
+const SIGNED_IN_EVENT_KEY = "freshtrack:analytics:signed-in-sent";
 
 export const ANALYTICS_HEARTBEAT_INTERVAL_MS = 5 * 60 * 1_000;
 
 let fallbackVisitorId: string | null = null;
 
-export interface AnalyticsAttribution {
-  utmSource?: string | null;
-  utmMedium?: string | null;
-  utmCampaign?: string | null;
-  utmContent?: string | null;
-  utmTerm?: string | null;
-}
+export type AnalyticsAttribution = Partial<UtmValues>;
 
 export function isAnalyticsTrackingPath(pathname: string): boolean {
   return pathname !== "/admin" && !pathname.startsWith("/admin/");
@@ -33,13 +34,7 @@ function clean(value: string | null): string | null {
 }
 
 function hasAttribution(attribution: AnalyticsAttribution): boolean {
-  return Boolean(
-    attribution.utmSource ||
-      attribution.utmMedium ||
-      attribution.utmCampaign ||
-      attribution.utmContent ||
-      attribution.utmTerm
-  );
+  return (Object.keys(UTM_FIELDS) as UtmField[]).some((field) => attribution[field]);
 }
 
 function readStoredAttribution(): AnalyticsAttribution {
@@ -63,27 +58,13 @@ function writeStoredAttribution(attribution: AnalyticsAttribution) {
   }
 }
 
-export function extractUtmAttribution(params: URLSearchParams): AnalyticsAttribution {
-  return {
-    utmSource: clean(params.get("utm_source")),
-    utmMedium: clean(params.get("utm_medium")),
-    utmCampaign: clean(params.get("utm_campaign")),
-    utmContent: clean(params.get("utm_content")),
-    utmTerm: clean(params.get("utm_term")),
-  };
+export function extractUtmAttribution(params: URLSearchParams): UtmValues {
+  return mapUtmFields((field) => clean(params.get(UTM_FIELDS[field])));
 }
 
-export function mergeAttribution(
-  current: AnalyticsAttribution,
-  stored: AnalyticsAttribution
-): Required<AnalyticsAttribution> {
-  return {
-    utmSource: current.utmSource ?? stored.utmSource ?? null,
-    utmMedium: current.utmMedium ?? stored.utmMedium ?? null,
-    utmCampaign: current.utmCampaign ?? stored.utmCampaign ?? null,
-    utmContent: current.utmContent ?? stored.utmContent ?? null,
-    utmTerm: current.utmTerm ?? stored.utmTerm ?? null,
-  };
+/** Campaign tags on the current URL win; stored ones fill the gaps. */
+export function mergeAttribution(current: AnalyticsAttribution, stored: AnalyticsAttribution): UtmValues {
+  return mapUtmFields((field) => current[field] ?? stored[field] ?? null);
 }
 
 export function buildAnalyticsPayload({
@@ -93,17 +74,7 @@ export function buildAnalyticsPayload({
   referrer,
   attribution,
 }: AnalyticsPayloadOptions) {
-  return {
-    eventName,
-    visitorId,
-    path,
-    referrer,
-    utmSource: attribution.utmSource ?? null,
-    utmMedium: attribution.utmMedium ?? null,
-    utmCampaign: attribution.utmCampaign ?? null,
-    utmContent: attribution.utmContent ?? null,
-    utmTerm: attribution.utmTerm ?? null,
-  };
+  return { eventName, visitorId, path, referrer, ...mergeAttribution(attribution, {}) };
 }
 
 export function stripUrlDetails(value: string | null): string | null {
@@ -144,7 +115,7 @@ function getOrCreateVisitorId(): string {
   }
 }
 
-function currentAttribution(): Required<AnalyticsAttribution> {
+function currentAttribution(): UtmValues {
   const current = extractUtmAttribution(new URLSearchParams(window.location.search));
   const merged = mergeAttribution(current, readStoredAttribution());
   if (hasAttribution(current)) {
@@ -174,4 +145,27 @@ export function trackAnalyticsEvent(eventName: AnalyticsEventName) {
 
 export function trackPageView() {
   trackAnalyticsEvent("page_view");
+}
+
+/**
+ * True the first time it is called in this browser after a sign-in, so the
+ * signed_in event is recorded once per sign-in rather than on every page.
+ */
+export function claimSignedInEvent(): boolean {
+  try {
+    if (window.localStorage.getItem(SIGNED_IN_EVENT_KEY) === "true") return false;
+    window.localStorage.setItem(SIGNED_IN_EVENT_KEY, "true");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Called on sign-out so the next sign-in on this browser is recorded again. */
+export function resetSignedInEvent() {
+  try {
+    window.localStorage.removeItem(SIGNED_IN_EVENT_KEY);
+  } catch {
+    // Browser storage can be unavailable in privacy modes.
+  }
 }
