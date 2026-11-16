@@ -32,7 +32,9 @@ export async function fetchJson<T>(
   if (!response.ok) {
     // An expired session means every subsequent call fails; send the user
     // back to sign-in instead of surfacing raw fetch errors on each widget.
+    // A full page load (not a client-side route change) also drops stale state.
     if (response.status === 401 && typeof window !== "undefined") {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");
       throw new Error("Your session expired. Redirecting to sign-in…");
     }
