@@ -72,14 +72,14 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
-      <LandingNav isAuthenticated={false} />
+      <LandingNav />
       <main id="main-content">
-        <LandingHero isAuthenticated={false} />
+        <LandingHero />
         <LandingProblem />
         <LandingFeatures />
         <LandingFaq />
         <LandingGuides />
-        <LandingCta isAuthenticated={false} />
+        <LandingCta />
       </main>
       <LandingFooter />
     </>

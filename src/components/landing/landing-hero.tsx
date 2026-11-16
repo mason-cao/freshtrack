@@ -1,22 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Leaf } from "lucide-react";
+import { Leaf } from "lucide-react";
+import { SignInLink } from "@/components/shared/sign-in-link";
 import { getHeroImage } from "@/lib/food-images";
 import { HeroBadge } from "./hero-badge";
 
-interface LandingHeroProps {
-  isAuthenticated: boolean;
-}
-
 const EASE_OUT_QUART = [0.16, 1, 0.3, 1] as const;
 
-export function LandingHero({ isAuthenticated }: LandingHeroProps) {
+export function LandingHero() {
   const reduceMotion = useReducedMotion();
-  const ctaHref = isAuthenticated ? "/app" : "/login";
-  const ctaLabel = isAuthenticated ? "Open your kitchen" : "Sign in with Google";
 
   const stagger = (index: number) =>
     reduceMotion
@@ -69,13 +63,7 @@ export function LandingHero({ isAuthenticated }: LandingHeroProps) {
               {...stagger(3)}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
-              <Link
-                href={ctaHref}
-                className="inline-flex h-12 items-center gap-2 rounded-xl bg-warm-white px-5 text-sm font-semibold text-sage-700 shadow-warm-lg transition-all duration-200 hover:translate-y-[-1px] hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-warm-white focus-visible:ring-offset-2 focus-visible:ring-offset-sage-500"
-              >
-                {ctaLabel}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <SignInLink className="px-5" />
               <a
                 href="#features"
                 className="inline-flex h-12 items-center gap-2 rounded-xl border border-warm-white/30 bg-warm-white/5 px-5 text-sm font-semibold text-warm-white transition-colors duration-200 hover:bg-warm-white/10"

@@ -4,7 +4,7 @@ import { LandingCta } from "./landing-cta";
 
 describe("LandingCta", () => {
   it("does not advertise offline support before offline mode exists", () => {
-    const html = renderToStaticMarkup(<LandingCta isAuthenticated={false} />);
+    const html = renderToStaticMarkup(<LandingCta />);
 
     expect(html).not.toContain("offline");
   });

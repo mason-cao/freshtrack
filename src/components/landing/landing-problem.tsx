@@ -6,7 +6,8 @@ interface Stat {
   startValue?: number;
   prefix?: string;
   suffix?: string;
-  formatted: string; // fallback for reduced-motion / SEO crawlers
+  /** The finished figure as text; also the list key. */
+  formatted: string;
   label: string;
   note: string;
 }

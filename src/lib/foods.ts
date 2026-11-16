@@ -6,6 +6,15 @@ export type FoodCategory =
   | "bakery"
   | "grains";
 
+export const foodCategoryLabels: Record<FoodCategory, string> = {
+  produce: "Produce",
+  dairy: "Dairy & eggs",
+  meat: "Meat & poultry",
+  seafood: "Seafood",
+  bakery: "Bakery",
+  grains: "Grains",
+};
+
 export interface ShelfLifeRow {
   condition: string;
   duration: string;
@@ -1347,13 +1356,8 @@ export const foods: FoodPageData[] = [
   },
 ];
 
-
 export function getFoodBySlug(slug: string): FoodPageData | undefined {
   return foods.find((f) => f.slug === slug);
-}
-
-export function getAllFoodSlugs(): string[] {
-  return foods.map((f) => f.slug);
 }
 
 export function getRelatedFoods(slug: string): FoodPageData[] {
