@@ -1,3 +1,5 @@
+import { isAuthDevBypassEnabled } from "./dev-bypass";
+
 export const ANALYTICS_ACTIVE_WINDOW_MINUTES = 10;
 export const ANALYTICS_HISTORY_DAYS = 30;
 
@@ -55,11 +57,7 @@ export function isAnalyticsAdminEmail(
 export function isAnalyticsAdminDevBypassEnabled(
   environment: AnalyticsAdminEnvironment = process.env
 ): boolean {
-  return (
-    environment.NODE_ENV === "development" &&
-    environment.AUTH_DEV_BYPASS === "1" &&
-    environment.ANALYTICS_ADMIN_DEV_BYPASS === "1"
-  );
+  return isAuthDevBypassEnabled(environment) && environment.ANALYTICS_ADMIN_DEV_BYPASS === "1";
 }
 
 export function analyticsHistoryStart(

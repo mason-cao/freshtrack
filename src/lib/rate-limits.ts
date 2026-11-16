@@ -1,6 +1,6 @@
 import { createRateLimiter } from "./rate-limit";
 
-export const ITEM_MUTATION_RATE_LIMIT = 60;
+export const MUTATION_RATE_LIMIT = 60;
 export const PRODUCT_LOOKUP_RATE_LIMIT = 30;
 export const ANALYTICS_EVENT_RATE_LIMIT = 120;
 export const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -21,6 +21,7 @@ function policy(name: string, limit: number) {
   }, buckets);
 }
 
-export const checkItemMutationRateLimit = policy("items", ITEM_MUTATION_RATE_LIMIT);
+/** Per-user limit shared by every route that changes pantry or account data. */
+export const checkMutationRateLimit = policy("mutations", MUTATION_RATE_LIMIT);
 export const checkProductLookupRateLimit = policy("products", PRODUCT_LOOKUP_RATE_LIMIT);
 export const checkAnalyticsEventRateLimit = policy("analytics", ANALYTICS_EVENT_RATE_LIMIT);

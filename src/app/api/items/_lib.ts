@@ -1,55 +1,35 @@
 import { NextResponse } from "next/server";
-import { getCurrentUserId } from "@/lib/session";
-import { isSameOriginRequest } from "@/lib/request-security";
-import { isRequestBodyOverLimit, readLimitedJsonBody } from "@/lib/request-body";
+import { authorizeMutation, jsonError, readJsonBody } from "@/lib/api-guards";
 import { parseItemId } from "@/lib/item-validation";
-import { checkItemMutationRateLimit } from "@/lib/rate-limits";
 
-export const MAX_ITEM_REQUEST_BODY_BYTES = 8 * 1024;
+const MAX_ITEM_REQUEST_BODY_BYTES = 8 * 1024;
 
-export function isRequestBodyTooLarge(request: Request): boolean {
-  return isRequestBodyOverLimit(request, MAX_ITEM_REQUEST_BODY_BYTES);
+interface ItemRouteContext {
+  params: Promise<{ id: string }>;
 }
 
-export function readJsonRequestBody(request: Request) {
-  return readLimitedJsonBody(request, MAX_ITEM_REQUEST_BODY_BYTES, {
-    requireJsonContentType: true,
-  });
+export function readItemBody(request: Request) {
+  return readJsonBody(request, MAX_ITEM_REQUEST_BODY_BYTES);
 }
 
-export async function authorizeItemMutation(request: Request, hasBody = false) {
-  if (!isSameOriginRequest(request, { requireOriginHeader: true })) {
-    return { ok: false as const, response: NextResponse.json(
-      { error: "Cross-origin request blocked." }, { status: 403 }
-    ) };
-  }
-  const userId = await getCurrentUserId();
-  if (hasBody && isRequestBodyTooLarge(request)) {
-    return { ok: false as const, response: NextResponse.json(
-      { error: "Request body is too large." }, { status: 413 }
-    ) };
-  }
-  const limit = checkItemMutationRateLimit(userId);
-  if (!limit.ok) {
-    return { ok: false as const, response: NextResponse.json(
-      { error: `Too many item changes. Try again in ${limit.retryAfterSeconds} seconds.` },
-      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
-    ) };
-  }
-  return { ok: true as const, userId };
+/** authorizeMutation, plus a well-formed item id from the route. */
+export async function authorizeItemMutation(request: Request, { params }: ItemRouteContext) {
+  const access = await authorizeMutation(request);
+  if (!access.ok) return access;
+
+  const itemId = parseItemId((await params).id);
+  if (itemId === null) return { ok: false as const, response: jsonError("Invalid item id.", 400) };
+
+  return { ok: true as const, userId: access.userId, itemId };
 }
 
 export function itemActionHandler(
   action: (itemId: number, userId: string) => Promise<{ status: number; body: object }>
 ) {
-  return async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
-    const access = await authorizeItemMutation(request);
+  return async (request: Request, context: ItemRouteContext) => {
+    const access = await authorizeItemMutation(request, context);
     if (!access.ok) return access.response;
-    const itemId = parseItemId((await params).id);
-    if (itemId === null) {
-      return NextResponse.json({ error: "Invalid item id." }, { status: 400 });
-    }
-    const result = await action(itemId, access.userId);
+    const result = await action(access.itemId, access.userId);
     return NextResponse.json(result.body, { status: result.status });
   };
 }

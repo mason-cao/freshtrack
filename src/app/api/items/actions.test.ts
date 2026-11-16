@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ user: vi.fn(), limit: vi.fn(), complete: vi.fn(), restore: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getCurrentUserId: mocks.user }));
-vi.mock("@/lib/rate-limits", () => ({ checkItemMutationRateLimit: mocks.limit }));
+vi.mock("@/lib/rate-limits", () => ({ checkMutationRateLimit: mocks.limit }));
 vi.mock("@/db/items", () => ({ completeItem: mocks.complete, restoreItem: mocks.restore }));
 import { POST as consume } from "./[id]/consume/route";
 import { POST as waste } from "./[id]/waste/route";
