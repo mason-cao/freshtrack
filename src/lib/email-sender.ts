@@ -36,7 +36,7 @@ export async function sendEmail(
 ): Promise<SendEmailResult> {
   const env = options.env ?? process.env;
   const apiKey = "apiKey" in options ? options.apiKey : env.RESEND_API_KEY;
-  const from = options.from ?? env.EMAIL_FROM?.trim() ?? DEFAULT_EMAIL_FROM;
+  const from = options.from || env.EMAIL_FROM?.trim() || DEFAULT_EMAIL_FROM;
   const fetchImpl = options.fetchImpl ?? fetch;
 
   if (!apiKey) {
@@ -58,7 +58,7 @@ export async function sendEmail(
         ...(email.idempotencyKey ? { "Idempotency-Key": email.idempotencyKey } : {}),
       },
       body: JSON.stringify({
-        from: from || DEFAULT_EMAIL_FROM,
+        from,
         to: [email.to],
         subject: email.subject,
         html: email.html,
