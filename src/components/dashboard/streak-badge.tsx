@@ -1,8 +1,8 @@
 "use client";
 
-import { motion, useMotionValue, useTransform, animate } from "framer-motion";
-import { useEffect } from "react";
+import { motion } from "framer-motion";
 import { Flame } from "lucide-react";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 
 interface StreakBadgeProps {
   /** Total items marked used (rescued from waste). */
@@ -10,17 +10,6 @@ interface StreakBadgeProps {
 }
 
 export function StreakBadge({ usedCount }: StreakBadgeProps) {
-  const count = useMotionValue(0);
-  const rounded = useTransform(count, (v) => Math.round(v));
-
-  useEffect(() => {
-    const controls = animate(count, usedCount, {
-      duration: 0.8,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    });
-    return controls.stop;
-  }, [count, usedCount]);
-
   if (usedCount <= 0) return null;
 
   return (
@@ -32,7 +21,7 @@ export function StreakBadge({ usedCount }: StreakBadgeProps) {
     >
       <Flame className="h-3.5 w-3.5 text-amber-500" />
       <span className="text-xs font-semibold text-sage-700">
-        <motion.span>{rounded}</motion.span>&nbsp;saved from waste
+        <AnimatedNumber value={usedCount} duration={0.8} />&nbsp;saved from waste
       </span>
     </motion.div>
   );
