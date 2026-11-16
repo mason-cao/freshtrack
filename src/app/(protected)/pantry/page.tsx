@@ -2,8 +2,12 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
-import { getFreshnessStatus, getDaysUntilExpiry } from "@/lib/freshness";
-import { SearchFilterBar } from "@/components/pantry/search-filter-bar";
+import { getFreshnessStatus } from "@/lib/freshness";
+import {
+  SearchFilterBar,
+  type PantryFilter,
+  type PantrySort,
+} from "@/components/pantry/search-filter-bar";
 import { ItemCard } from "@/components/pantry/item-card";
 import { ItemTable } from "@/components/pantry/item-table";
 import { AddItemDialog } from "@/components/pantry/add-item-dialog";
@@ -23,15 +27,23 @@ const FIRST_FIVE_ITEMS_EVENT_KEY = "freshtrack:analytics:first-5-items-sent";
 
 const loadPantry = (signal: AbortSignal) => fetchJson<PantryItem[]>("/api/items", { signal });
 
+const STATUS_SUMMARY = [
+  { label: "Urgent", filterValue: "urgent", dot: "bg-terracotta-500", text: "text-terracotta-600", active: "bg-terracotta-50 ring-1 ring-terracotta-100" },
+  { label: "Expiring", filterValue: "warning", dot: "bg-amber-500", text: "text-amber-700", active: "bg-amber-50 ring-1 ring-amber-100" },
+  { label: "Fresh", filterValue: "fresh", dot: "bg-sage-500", text: "text-sage-700", active: "bg-sage-50 ring-1 ring-sage-100" },
+  { label: "Expired", filterValue: "expired", dot: "bg-stone-400", text: "text-stone-500", active: "bg-warm-50 ring-1 ring-warm-100" },
+] as const;
+
 export default function PantryPage() {
   const { data, loading, error, refresh } = useResource(loadPantry, {
     subscribe: subscribeToPantryUpdates,
   });
   const items = useMemo(() => data ?? [], [data]);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [sort, setSort] = useState("expiry");
+  const [filter, setFilter] = useState<PantryFilter>("all");
+  const [sort, setSort] = useState<PantrySort>("expiry");
   const [addOpen, setAddOpen] = useState(false);
+
   useEffect(() => {
     if (items.length < 5) return;
 
@@ -61,22 +73,18 @@ export default function PantryPage() {
       result = result.filter((i) => getFreshnessStatus(i.expirationDate) === filter);
     }
 
-    result = [...result].sort((a, b) => {
+    return [...result].sort((a, b) => {
       switch (sort) {
         case "expiry":
-          return getDaysUntilExpiry(a.expirationDate) - getDaysUntilExpiry(b.expirationDate);
+          return a.expirationDate.localeCompare(b.expirationDate);
         case "name":
           return a.name.localeCompare(b.name);
         case "added":
           return b.createdAt.localeCompare(a.createdAt);
         case "category":
           return (a.categoryName ?? "").localeCompare(b.categoryName ?? "");
-        default:
-          return 0;
       }
     });
-
-    return result;
   }, [items, search, filter, sort]);
 
   const statusCounts = useMemo(() => {
@@ -90,7 +98,7 @@ export default function PantryPage() {
   }, [items]);
   const hasActiveFilters = search.trim().length > 0 || filter !== "all";
 
-  function onStatusSummaryClick(nextFilter: string) {
+  function onStatusSummaryClick(nextFilter: PantryFilter) {
     setFilter(filter === nextFilter ? "all" : nextFilter);
   }
 
@@ -114,7 +122,6 @@ export default function PantryPage() {
 
   return (
     <div className="space-y-4">
-
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -160,12 +167,7 @@ export default function PantryPage() {
       </motion.div>
 
       <div className="grid grid-cols-2 gap-2 rounded-xl border border-warm-100 bg-warm-white p-2 shadow-warm-sm sm:grid-cols-4">
-        {[
-          { label: "Urgent", value: statusCounts.urgent, filterValue: "urgent", dot: "bg-terracotta-500", text: "text-terracotta-600", active: "bg-terracotta-50 ring-1 ring-terracotta-100" },
-          { label: "Expiring", value: statusCounts.warning, filterValue: "warning", dot: "bg-amber-500", text: "text-amber-700", active: "bg-amber-50 ring-1 ring-amber-100" },
-          { label: "Fresh", value: statusCounts.fresh, filterValue: "fresh", dot: "bg-sage-500", text: "text-sage-700", active: "bg-sage-50 ring-1 ring-sage-100" },
-          { label: "Expired", value: statusCounts.expired, filterValue: "expired", dot: "bg-stone-400", text: "text-stone-500", active: "bg-warm-50 ring-1 ring-warm-100" },
-        ].map((status) => (
+        {STATUS_SUMMARY.map((status) => (
           <button
             key={status.label}
             type="button"
@@ -178,7 +180,7 @@ export default function PantryPage() {
             <div className="flex items-center justify-center gap-1.5">
               <span className={`h-2 w-2 rounded-full ${status.dot}`} />
               <span className={`text-lg font-bold leading-none ${status.text}`}>
-                {status.value}
+                {statusCounts[status.filterValue]}
               </span>
             </div>
             <p className="mt-1 text-[11px] font-medium text-stone-400">{status.label}</p>
@@ -194,12 +196,7 @@ export default function PantryPage() {
         sort={sort}
         onSortChange={setSort}
         itemCount={filteredItems.length}
-        filterCounts={{
-          urgent: statusCounts.urgent,
-          warning: statusCounts.warning,
-          fresh: statusCounts.fresh,
-          expired: statusCounts.expired,
-        }}
+        statusCounts={statusCounts}
       />
 
       {filteredItems.length === 0 ? (
@@ -218,7 +215,6 @@ export default function PantryPage() {
         </div>
       ) : (
         <>
-
           <div className="space-y-2 md:hidden">
             {filteredItems.map((item) => (
               <ItemCard key={item.id} item={item} onAction={notifyPantryUpdated} />
@@ -226,7 +222,7 @@ export default function PantryPage() {
           </div>
 
           <div className="hidden md:block">
-            <ItemTable items={filteredItems} onAction={notifyPantryUpdated} filter="all" />
+            <ItemTable items={filteredItems} onAction={notifyPantryUpdated} />
           </div>
         </>
       )}

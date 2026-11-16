@@ -1,25 +1,10 @@
 "use client";
 
-import { motion, useMotionValue, useTransform, animate } from "framer-motion";
-import { useEffect } from "react";
+import { motion } from "framer-motion";
 import Image from "next/image";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { getDashboardHeroImage } from "@/lib/food-images";
 import { getUseRate } from "@/lib/stats-summary";
-
-function AnimatedNumber({ value, prefix = "" }: { value: number; prefix?: string }) {
-  const count = useMotionValue(0);
-  const rounded = useTransform(count, (v) => `${prefix}${Math.round(v)}`);
-
-  useEffect(() => {
-    const controls = animate(count, value, {
-      duration: 1.4,
-      ease: [0.16, 1, 0.3, 1],
-    });
-    return controls.stop;
-  }, [count, value]);
-
-  return <motion.span>{rounded}</motion.span>;
-}
 
 interface WeeklyHeroProps {
   used: number;
@@ -31,8 +16,8 @@ interface WeeklyHeroProps {
   periodPhrase: string;
 }
 
-// Inline SVG turbulence, base64-ish encoded. Higher contrast than the
-// body-level grain so it reads through the deep sage panel.
+// Inline SVG noise, higher contrast than the body-level grain so it reads
+// through the deep sage panel.
 const grainTile =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='2' stitchTiles='stitch' seed='9'/><feColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.92 0 0 0 0 0.78 0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>\")";
 

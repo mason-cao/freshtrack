@@ -1,38 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { motion, useMotionValue, useReducedMotion, useTransform, animate } from "framer-motion";
-
-export function AnimatedNumber({
-  value,
-  prefix = "",
-  suffix = "",
-}: {
-  value: number;
-  prefix?: string;
-  suffix?: string;
-}) {
-  const reduceMotion = useReducedMotion();
-  const count = useMotionValue(0);
-  const rounded = useTransform(
-    count,
-    (v) => `${prefix}${Math.round(v)}${suffix}`,
-  );
-
-  useEffect(() => {
-    if (reduceMotion) {
-      count.set(value);
-      return;
-    }
-    const controls = animate(count, value, {
-      duration: 1.4,
-      ease: [0.16, 1, 0.3, 1],
-    });
-    return controls.stop;
-  }, [count, reduceMotion, value]);
-
-  return <motion.span>{rounded}</motion.span>;
-}
+import { motion } from "framer-motion";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 
 /** `rate` is null before anything is logged; the ring then stays empty. */
 export function WasteRateRing({ rate }: { rate: number | null }) {
