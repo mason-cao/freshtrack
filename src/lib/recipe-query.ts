@@ -1,4 +1,4 @@
-// Query parsing and in-memory catalog ranking.
+// Parsing for the recipe catalog's query string.
 
 export interface RecipeQuery {
   search: string | null;
@@ -42,40 +42,11 @@ export function parseRecipeQuery(params: URLSearchParams): RecipeQuery {
   };
 }
 
-export interface RankableRecipe {
-  name: string;
+/** Total known prep+cook time, or null when the recipe has no time data. */
+export function totalTimeMinutes(recipe: {
   prepTimeMinutes: number | null;
   cookTimeMinutes: number | null;
-  matchCount: number;
-}
-
-/** Total known prep+cook time, or null when the recipe has no time data. */
-export function totalTimeMinutes(recipe: Pick<RankableRecipe, "prepTimeMinutes" | "cookTimeMinutes">): number | null {
+}): number | null {
   if (recipe.prepTimeMinutes == null && recipe.cookTimeMinutes == null) return null;
   return (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
-}
-
-/**
- * Apply the max-time filter and order the catalog. Recipes with no time data
- * are kept under a maxMinutes filter (we can't prove they're slow, and most of
- * the imported catalog has no times). Relevance orders by expiring-item match
- * count first, then name; "name" orders alphabetically.
- */
-export function rankRecipes<T extends RankableRecipe>(
-  recipes: T[],
-  query: Pick<RecipeQuery, "maxMinutes" | "sort">
-): T[] {
-  const filtered =
-    query.maxMinutes == null
-      ? recipes
-      : recipes.filter((recipe) => {
-          const total = totalTimeMinutes(recipe);
-          return total === null || total <= query.maxMinutes!;
-        });
-
-  return [...filtered].sort((a, b) => {
-    if (query.sort === "name") return a.name.localeCompare(b.name);
-    if (b.matchCount !== a.matchCount) return b.matchCount - a.matchCount;
-    return a.name.localeCompare(b.name);
-  });
 }

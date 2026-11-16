@@ -1,5 +1,5 @@
 import { greetingName } from "./greeting";
-import { daysBetween } from "./reminder-schedule";
+import { daysBetween } from "./time-zone";
 
 const MAX_LISTED_ITEMS = 8;
 

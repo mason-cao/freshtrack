@@ -1,16 +1,11 @@
+import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { isVisibleRecipeOwner } from "./recipe-visibility";
+import { visibleRecipeWhere } from "./recipe-visibility";
 
-describe("isVisibleRecipeOwner", () => {
-  it("allows global recipes", () => {
-    expect(isVisibleRecipeOwner(null, "user-1")).toBe(true);
-  });
-
-  it("allows recipes owned by the current user", () => {
-    expect(isVisibleRecipeOwner("user-1", "user-1")).toBe(true);
-  });
-
-  it("excludes recipes owned by another user", () => {
-    expect(isVisibleRecipeOwner("user-2", "user-1")).toBe(false);
+describe("visibleRecipeWhere", () => {
+  it("limits recipes to the global catalog and the current user's own", () => {
+    const query = new PgDialect().sqlToQuery(visibleRecipeWhere("user-1")!);
+    expect(query.sql).toBe('("recipes"."user_id" is null or "recipes"."user_id" = $1)');
+    expect(query.params).toEqual(["user-1"]);
   });
 });

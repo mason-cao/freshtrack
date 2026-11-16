@@ -1,16 +1,12 @@
 import { and, eq, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { db } from "@/db";
 import { items, users } from "@/db/schema";
-import { suggestRecipes } from "@/app/api/recipes/_lib";
+import { suggestRecipes } from "@/db/recipes";
 import { sendEmail, type OutgoingEmail, type SendEmailResult } from "@/lib/email-sender";
 import { buildReminderEmail, type ReminderEmailItem } from "@/lib/reminder-email";
-import {
-  REMINDER_WINDOW_DAYS,
-  addDaysToDate,
-  isReminderDue,
-  resolveReminderTimeZone,
-} from "@/lib/reminder-schedule";
+import { REMINDER_WINDOW_DAYS, isReminderDue } from "@/lib/reminder-schedule";
 import { siteUrl } from "@/lib/site-url";
+import { addDaysToDate, resolveTimeZone } from "@/lib/time-zone";
 import { createUnsubscribeToken, unsubscribeSecret } from "@/lib/unsubscribe-token";
 
 // Resend allows 2 requests per second by default.
@@ -86,7 +82,7 @@ export async function sendDueReminders(
       ...user,
       ...isReminderDue({
         now,
-        timeZone: resolveReminderTimeZone(user.timeZone),
+        timeZone: resolveTimeZone(user.timeZone),
         lastReminderOn: user.lastReminderOn,
       }),
     }))
@@ -109,7 +105,9 @@ export async function sendDueReminders(
     );
   const itemsByUser = new Map<string, ReminderEmailItem[]>();
   for (const item of expiring) {
-    itemsByUser.set(item.userId, [...(itemsByUser.get(item.userId) ?? []), item]);
+    const userItems = itemsByUser.get(item.userId);
+    if (userItems) userItems.push(item);
+    else itemsByUser.set(item.userId, [item]);
   }
 
   let attempted = false;
@@ -145,7 +143,7 @@ export async function sendDueReminders(
       name: user.name,
       today: user.today,
       items: userItems,
-      recipe: recipe && { name: recipe.name, matchingIngredients: recipe.matchingIngredients },
+      recipe: recipe && { name: recipe.name, matchingIngredients: recipe.matchingIngredients ?? [] },
       links,
     });
 

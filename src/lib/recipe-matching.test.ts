@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   countExpiringMatches,
-  ingredientSearchTokens,
+  ingredientSearchTerms,
   normalizeIngredientName,
+  rankRecipeMatches,
 } from "./recipe-matching";
 
 describe("normalizeIngredientName", () => {
@@ -15,6 +16,15 @@ describe("normalizeIngredientName", () => {
     expect(normalizeIngredientName("Salt to taste")).toBe("salt");
     expect(normalizeIngredientName("Chicken (boneless)")).toBe("chicken");
     expect(normalizeIngredientName("Crème brûlée")).toBe("crème brûlée");
+  });
+
+  it("only rewrites word endings that are really plurals", () => {
+    expect(normalizeIngredientName("Mince pies")).toBe("mince pie");
+    expect(normalizeIngredientName("Black olives")).toBe("black olive");
+    expect(normalizeIngredientName("Chives")).toBe("chive");
+    expect(normalizeIngredientName("Cheeses")).toBe("cheese");
+    expect(normalizeIngredientName("Bay leaves")).toBe("bay leaf");
+    expect(normalizeIngredientName("Peaches")).toBe("peach");
   });
 });
 
@@ -55,12 +65,52 @@ describe("countExpiringMatches", () => {
   });
 });
 
-describe("ingredientSearchTokens", () => {
-  it("returns normalized unique tokens suitable for coarse SQL prefilters", () => {
-    expect(ingredientSearchTokens(["Fresh Tomatoes", "olive oil", "tomato slices"])).toEqual([
+describe("ingredientSearchTerms", () => {
+  it("returns normalized unique terms suitable for coarse SQL prefilters", () => {
+    expect(ingredientSearchTerms(["Fresh Tomatoes", "olive oil", "tomato slices"])).toEqual([
       "tomato",
       "olive",
       "oil",
     ]);
+  });
+
+  it("adds the plural spelling when singularizing changed the ending", () => {
+    expect(ingredientSearchTerms(["Strawberries"])).toEqual(["strawberry", "strawberries"]);
+    expect(ingredientSearchTerms(["Spinach leaves"])).toEqual(["spinach", "leaf", "leaves"]);
+  });
+
+  it("finds every stored spelling the matcher accepts", () => {
+    const pairs = [
+      ["Strawberries", "Strawberries"],
+      ["Cherry", "Cherries"],
+      ["Bay leaf", "Bay Leaves"],
+      ["Eggs", "Egg Yolks"],
+      ["Tomatoes", "Tomato Puree"],
+      ["Peach", "Peaches"],
+    ];
+    for (const [pantryItem, storedIngredient] of pairs) {
+      expect(countExpiringMatches([storedIngredient], [pantryItem]).matchCount).toBe(1);
+      const stored = storedIngredient.toLowerCase();
+      expect(ingredientSearchTerms([pantryItem]).some((term) => stored.includes(term))).toBe(true);
+    }
+  });
+});
+
+describe("rankRecipeMatches", () => {
+  const hits = [
+    { recipeId: 1, recipeName: "Zucchini Bake", ingredientName: "Eggs" },
+    { recipeId: 1, recipeName: "Zucchini Bake", ingredientName: "Milk" },
+    { recipeId: 2, recipeName: "Apple Cake", ingredientName: "Egg Yolks" },
+    { recipeId: 3, recipeName: "Aubergine Curry", ingredientName: "Eggplant" },
+    { recipeId: 4, recipeName: "Banana Pancakes", ingredientName: "Whole Milk" },
+  ];
+
+  it("orders recipes by how many expiring items they use, then by name", () => {
+    expect(rankRecipeMatches(hits, ["eggs", "milk"])).toEqual([1, 2, 4]);
+  });
+
+  it("drops candidates that only looked similar to an expiring item", () => {
+    expect(rankRecipeMatches(hits, ["eggs"])).toEqual([2, 1]);
+    expect(rankRecipeMatches(hits, [])).toEqual([]);
   });
 });
