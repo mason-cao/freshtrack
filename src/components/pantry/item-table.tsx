@@ -17,25 +17,9 @@ import type { PantryItem } from "@/lib/pantry";
 interface ItemTableProps {
   items: PantryItem[];
   onAction: (outcome?: PantryActionOutcome) => void;
-  filter: string;
 }
 
-export function ItemTable({ items, onAction, filter }: ItemTableProps) {
-  const filtered =
-    filter === "all"
-      ? items
-      : items.filter(
-          (item) => getFreshnessStatus(item.expirationDate) === filter
-        );
-
-  if (filtered.length === 0) {
-    return (
-      <div className="rounded-xl border-2 border-dashed border-warm-200 p-12 text-center">
-        <p className="text-stone-400">No items found.</p>
-      </div>
-    );
-  }
-
+export function ItemTable({ items, onAction }: ItemTableProps) {
   return (
     <div className="overflow-x-auto rounded-xl border border-warm-100 bg-warm-white shadow-warm">
       <table className="w-full">
@@ -50,7 +34,7 @@ export function ItemTable({ items, onAction, filter }: ItemTableProps) {
           </tr>
         </thead>
         <tbody className="divide-y divide-warm-50">
-          {filtered.map((item) => {
+          {items.map((item) => {
             const status = getFreshnessStatus(item.expirationDate);
             const colors = freshnessColor(status);
 
@@ -100,12 +84,7 @@ export function ItemTable({ items, onAction, filter }: ItemTableProps) {
                   </div>
                 </td>
                 <td className="px-4 xl:px-5 py-3 text-right">
-                  <ItemActions
-                    itemId={item.id}
-                    itemName={item.name}
-                    onAction={onAction}
-                    item={item}
-                  />
+                  <ItemActions item={item} onAction={onAction} />
                 </td>
               </tr>
             );

@@ -1,7 +1,5 @@
 export const RECIPE_RESULT_LIMIT = 80;
-export const RECIPE_CANDIDATE_LIMIT = 240;
 export const RECIPE_SUGGESTION_LIMIT = 12;
-export const RECIPE_SUGGESTION_CANDIDATE_LIMIT = 200;
 
 export function uniqueRecipeRows<T extends { id: number }>(...groups: T[][]): T[] {
   const seen = new Set<number>();

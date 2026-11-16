@@ -94,7 +94,6 @@ export function BarcodeScanner({ onDetected, onCancel }: BarcodeScannerProps) {
 
           {status === "scanning" && (
             <>
-
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <div className="relative h-40 w-[80%] max-w-xs rounded-xl border-2 border-white/70 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
                   <motion.div

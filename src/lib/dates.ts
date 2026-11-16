@@ -64,16 +64,6 @@ export function differenceInCalendarDays(
   return Math.round((targetUtc - fromUtc) / MS_PER_DAY);
 }
 
-export function monthKeyFromDateValue(value: string): string | null {
-  const datePart = value.slice(0, 10);
-  if (isDateInputValue(datePart)) return datePart.slice(0, 7);
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}`;
-}
-
 export function formatMonthLabel(monthKey: string): string {
   const [year, month] = monthKey.split("-").map(Number);
   const date = new Date(year, month - 1, 1);
