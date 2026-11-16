@@ -1,4 +1,4 @@
-import { isValidTimeZone } from "./reminder-schedule";
+import { isValidTimeZone } from "./time-zone";
 
 export interface AccountSettingsPatch {
   reminderEmailsEnabled?: boolean;

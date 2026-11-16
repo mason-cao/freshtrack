@@ -1,13 +1,16 @@
-import type { Recipe } from "@/lib/recipes";
-import { NextResponse } from "next/server";
-import { getCurrentUserId } from "@/lib/session";
+import { NextRequest, NextResponse } from "next/server";
+import { getExpiringItemNames, suggestRecipes } from "@/db/recipes";
 import { RECIPE_SUGGESTION_LIMIT } from "@/lib/recipe-results";
-import { getExpiringItemNames, suggestRecipes } from "../_lib";
+import { getCurrentUserId } from "@/lib/session";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const userId = await getCurrentUserId();
-  const expiringNames = await getExpiringItemNames(userId);
-  const suggestions = await suggestRecipes(userId, expiringNames, RECIPE_SUGGESTION_LIMIT);
+  const requested = Number(request.nextUrl.searchParams.get("limit"));
+  const limit =
+    Number.isInteger(requested) && requested > 0
+      ? Math.min(requested, RECIPE_SUGGESTION_LIMIT)
+      : RECIPE_SUGGESTION_LIMIT;
 
-  return NextResponse.json(suggestions satisfies Recipe[]);
+  const expiringNames = await getExpiringItemNames(userId);
+  return NextResponse.json(await suggestRecipes(userId, expiringNames, limit));
 }
