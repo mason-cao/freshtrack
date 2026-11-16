@@ -1,19 +1,21 @@
 import "./local-env";
-import { sql } from "drizzle-orm";
-import { closeDb, db } from "./index";
-import * as schema from "./schema";
 import { categorySeedData } from "./categories";
 import { getDemoData } from "./demo-data";
+import { db } from "./index";
+import * as schema from "./schema";
+import { runScript, syncIdSequence } from "./script";
 import { assertCanRunDestructiveSeed } from "./seed-safety";
+import { DEV_BYPASS_USER_ID } from "../lib/dev-bypass";
 
-const DEV_USER_ID = "dev-user-local";
 const DEV_USER_EMAIL = "dev@freshtrack.local";
 
-async function main() {
+runScript(async () => {
   assertCanRunDestructiveSeed();
   console.log("Seeding database...");
   const { itemsData, recipesData, wasteLogData } = getDemoData();
 
+  // Children before parents, so no delete trips a foreign key.
+  await db.delete(schema.analyticsEvents);
   await db.delete(schema.wasteLog);
   await db.delete(schema.recipeIngredients);
   await db.delete(schema.recipes);
@@ -24,70 +26,37 @@ async function main() {
   await db.delete(schema.users);
   await db.delete(schema.categories);
 
-  await db
-    .insert(schema.users)
-    .values({
-      id: DEV_USER_ID,
-      name: "FreshTrack Dev",
-      email: DEV_USER_EMAIL,
-      image: null,
-    });
-
+  await db.insert(schema.users).values({
+    id: DEV_BYPASS_USER_ID,
+    name: "FreshTrack Dev",
+    email: DEV_USER_EMAIL,
+  });
   console.log(`  ✓ Dev user seeded (${DEV_USER_EMAIL})`);
 
-  for (const cat of categorySeedData) {
-    await db.insert(schema.categories).values(cat);
-  }
-
-  await db.execute(sql`
-    SELECT setval(
-      pg_get_serial_sequence('categories', 'id'),
-      (SELECT COALESCE(MAX(id), 1) FROM categories),
-      true
-    )
-  `);
-
+  await db.insert(schema.categories).values([...categorySeedData]);
+  await syncIdSequence("categories");
   console.log("  ✓ Categories seeded");
 
-  for (const item of itemsData) {
-    await db.insert(schema.items).values({
-      ...item,
-      userId: DEV_USER_ID,
-      status: "active",
-    });
-  }
-
+  await db
+    .insert(schema.items)
+    .values(itemsData.map((item) => ({ ...item, userId: DEV_BYPASS_USER_ID })));
   console.log("  ✓ Items seeded");
 
-  for (const recipe of recipesData) {
-    const { ingredients, ...recipeRow } = recipe;
-    const [result] = await db
+  for (const { ingredients, ...recipe } of recipesData) {
+    const [row] = await db
       .insert(schema.recipes)
-      .values({ ...recipeRow, userId: DEV_USER_ID })
-      .returning();
-    for (const ing of ingredients) {
-      await db.insert(schema.recipeIngredients)
-        .values({ ...ing, recipeId: result.id });
-    }
+      .values({ ...recipe, userId: DEV_BYPASS_USER_ID })
+      .returning({ id: schema.recipes.id });
+    await db
+      .insert(schema.recipeIngredients)
+      .values(ingredients.map((ingredient) => ({ ...ingredient, recipeId: row.id })));
   }
-
   console.log("  ✓ Recipes seeded");
 
-  for (const entry of wasteLogData) {
-    await db
-      .insert(schema.wasteLog)
-      .values({ ...entry, userId: DEV_USER_ID });
-  }
-
+  await db
+    .insert(schema.wasteLog)
+    .values(wasteLogData.map((entry) => ({ ...entry, userId: DEV_BYPASS_USER_ID })));
   console.log("  ✓ Waste log seeded");
-  console.log("Done! Database seeded successfully.");
-}
 
-main()
-  .catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await closeDb();
-  });
+  console.log("Done! Database seeded successfully.");
+});
