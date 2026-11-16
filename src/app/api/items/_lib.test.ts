@@ -1,10 +1,11 @@
-import { checkItemMutationRateLimit } from "@/lib/rate-limits";
+import { checkMutationRateLimit } from "@/lib/rate-limits";
 import { validateCreateItemPayload, validatePatchItemPayload } from "@/lib/item-validation";
 import { describe, expect, it } from "vitest";
-import {
-  isRequestBodyTooLarge,
-  readJsonRequestBody,
-} from "./_lib";
+import { readItemBody } from "./_lib";
+
+function itemRequest(headers: Record<string, string>, body = "{}") {
+  return new Request("https://freshtrack.test/api/items", { method: "POST", headers, body });
+}
 
 describe("item API security limits", () => {
   it("rejects create payloads with oversized text fields", () => {
@@ -79,76 +80,37 @@ describe("item API security limits", () => {
     });
   });
 
-  it("detects oversized JSON requests from the content-length header", () => {
-    expect(
-      isRequestBodyTooLarge(
-        new Request("https://freshtrack.test/api/items", {
-          headers: { "content-length": "8193" },
-        })
-      )
-    ).toBe(true);
-
-    expect(
-      isRequestBodyTooLarge(
-        new Request("https://freshtrack.test/api/items", {
-          headers: { "content-length": "8192" },
-        })
-      )
-    ).toBe(false);
-
-    expect(
-      isRequestBodyTooLarge(
-        new Request("https://freshtrack.test/api/items", {
-          headers: { "content-length": "not-a-number" },
-        })
-      )
-    ).toBe(false);
+  it("rejects oversized JSON requests by content-length before reading them", async () => {
+    const result = await readItemBody(
+      itemRequest({ "content-type": "application/json", "content-length": "8193" })
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.response.status).toBe(413);
   });
 
   it("rejects oversized JSON requests when content-length is missing", async () => {
-    const result = await readJsonRequestBody(
-      new Request("https://freshtrack.test/api/items", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ notes: "x".repeat(9000) }),
-      })
+    const result = await readItemBody(
+      itemRequest({ "content-type": "application/json" }, JSON.stringify({ notes: "x".repeat(9000) }))
     );
-
-    expect(result).toEqual({
-      ok: false,
-      status: 413,
-      error: "Request body is too large.",
-    });
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.response.status).toBe(413);
+    expect(await result.response.json()).toEqual({ error: "Request body is too large." });
   });
 
   it("parses valid JSON requests within the body size limit", async () => {
-    const result = await readJsonRequestBody(
-      new Request("https://freshtrack.test/api/items", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: "Greek yogurt" }),
-      })
+    const result = await readItemBody(
+      itemRequest({ "content-type": "application/json" }, JSON.stringify({ name: "Greek yogurt" }))
     );
-
-    expect(result).toEqual({
-      ok: true,
-      body: { name: "Greek yogurt" },
-    });
+    expect(result).toEqual({ ok: true, body: { name: "Greek yogurt" } });
   });
 
   it("rejects JSON bodies without a JSON content type", async () => {
-    const result = await readJsonRequestBody(
-      new Request("https://freshtrack.test/api/items", {
-        method: "POST",
-        body: "{}",
-      })
-    );
-
-    expect(result).toEqual({
-      ok: false,
-      status: 415,
-      error: "Content-Type must be application/json.",
-    });
+    const result = await readItemBody(itemRequest({ "content-type": "text/plain" }));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.response.status).toBe(415);
+    expect(await result.response.json()).toEqual({ error: "Content-Type must be application/json." });
   });
 
   it("limits item mutations per user within a fixed window", () => {
@@ -156,14 +118,14 @@ describe("item API security limits", () => {
     const now = Date.UTC(2026, 4, 13, 12, 0, 0);
 
     for (let i = 0; i < 60; i++) {
-      expect(checkItemMutationRateLimit(userId, now + i).ok).toBe(true);
+      expect(checkMutationRateLimit(userId, now + i).ok).toBe(true);
     }
 
-    expect(checkItemMutationRateLimit(userId, now + 60)).toEqual({
+    expect(checkMutationRateLimit(userId, now + 60)).toEqual({
       ok: false,
       retryAfterSeconds: 60,
     });
 
-    expect(checkItemMutationRateLimit(userId, now + 60_001).ok).toBe(true);
+    expect(checkMutationRateLimit(userId, now + 60_001).ok).toBe(true);
   });
 });

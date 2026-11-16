@@ -13,6 +13,8 @@ export default defineConfig([
       // The font stylesheet is defined once in the App Router root layout,
       // despite this legacy Pages Router rule reporting otherwise.
       "@next/next/no-page-custom-font": "off",
+      // A leading underscore marks a parameter that is required by a signature but unused.
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
     },
   },
   globalIgnores([

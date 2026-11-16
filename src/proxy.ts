@@ -1,20 +1,13 @@
 import NextAuth from "next-auth";
 import type { NextAuthRequest } from "next-auth";
 import { authConfig } from "@/auth.config";
+import { isAuthDevBypassEnabled } from "@/lib/dev-bypass";
 import { isPublicPath, isStaticPublicPath } from "@/lib/route-access";
 import { buildContentSecurityPolicy } from "@/lib/security-headers";
 import type { NextFetchEvent, NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 const { auth } = NextAuth(authConfig);
-
-// Dev-only escape hatch: when AUTH_DEV_BYPASS=1 in development,
-// the middleware lets every request through so the UI can be
-// previewed without configuring Google OAuth credentials. Never
-// honored outside NODE_ENV=development.
-const DEV_BYPASS =
-  process.env.NODE_ENV === "development" &&
-  process.env.AUTH_DEV_BYPASS === "1";
 
 function generateNonce() {
   return crypto.randomUUID();
@@ -39,17 +32,14 @@ function responseWithCsp(response: NextResponse, csp: string) {
   return response;
 }
 
+// The event parameter is unused, but declaring it selects Auth.js's proxy
+// overload of auth() rather than its route-handler one.
 const authenticatedProxy = auth((req: NextAuthRequest, _event: NextFetchEvent) => {
-  void _event;
   const { pathname } = req.nextUrl;
   const nonce = generateNonce();
   const csp = buildContentSecurityPolicy({ nonce });
 
-  if (DEV_BYPASS) {
-    return nextResponseWithCsp(req, nonce, csp);
-  }
-
-  if (!req.auth) {
+  if (!req.auth && !isAuthDevBypassEnabled()) {
     // API clients need a machine-readable 401; redirecting them to the login
     // page hands fetch() an HTML document it can't parse.
     if (pathname.startsWith("/api/")) {
