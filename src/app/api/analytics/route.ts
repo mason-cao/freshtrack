@@ -2,9 +2,7 @@ import { checkAnalyticsEventRateLimit } from "@/lib/rate-limits";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { analyticsEvents } from "@/db/schema";
-import {
-  validateAnalyticsEventPayload,
-} from "@/lib/analytics-events";
+import { validateAnalyticsEventPayload } from "@/lib/analytics-events";
 import { isSameOriginRequest } from "@/lib/request-security";
 import { readLimitedJsonBody } from "@/lib/request-body";
 import { NextResponse } from "next/server";
@@ -28,12 +26,8 @@ async function pruneExpiredAnalyticsEvents(now = Date.now()) {
     const cutoff = new Date(now - ANALYTICS_RETENTION_MS).toISOString();
     await db.delete(analyticsEvents).where(lt(analyticsEvents.createdAt, cutoff));
   } catch {
-    // Retention cleanup is best-effort and must not block event ingestion.
+    // Retention cleanup is best-effort; the next day's run tries again.
   }
-}
-
-function tooLargeResponse() {
-  return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
 }
 
 function normalizedHeader(value: string | null, maxLength: number): string | null {
@@ -75,7 +69,6 @@ export async function POST(request: Request) {
     { requireJsonContentType: true }
   );
   if (!bodyResult.ok) {
-    if (bodyResult.status === 413) return tooLargeResponse();
     return NextResponse.json({ error: bodyResult.error }, { status: bodyResult.status });
   }
 
@@ -102,7 +95,7 @@ export async function POST(request: Request) {
     userId: await getOptionalUserId(),
     userAgent: normalizedHeader(request.headers.get("user-agent"), MAX_USER_AGENT_LENGTH),
   });
-  await pruneExpiredAnalyticsEvents();
+  void pruneExpiredAnalyticsEvents();
 
   return new Response(null, { status: 204 });
 }
