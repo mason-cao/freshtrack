@@ -25,4 +25,30 @@ describe("assertCanRunDestructiveSeed", () => {
       })
     ).not.toThrow();
   });
+
+  it.each([
+    "postgres://postgres:postgres@localhost:5433/freshtrack",
+    "postgres://postgres:postgres@127.0.0.1:5432/freshtrack",
+    "postgresql://postgres@[::1]:5432/freshtrack",
+    "postgres:///freshtrack?host=/var/run/postgresql",
+  ])("allows a local database: %s", (databaseUrl) => {
+    expect(() =>
+      assertCanRunDestructiveSeed({ ALLOW_DESTRUCTIVE_SEED: "1", DATABASE_URL: databaseUrl })
+    ).not.toThrow();
+  });
+
+  it("blocks a remote database even when NODE_ENV is unset", () => {
+    expect(() =>
+      assertCanRunDestructiveSeed({
+        ALLOW_DESTRUCTIVE_SEED: "1",
+        DATABASE_URL: "postgresql://postgres:secret@db.example.railway.app:5432/railway",
+      })
+    ).toThrow("Refusing to run destructive seed against db.example.railway.app.");
+  });
+
+  it("blocks a connection string it cannot read", () => {
+    expect(() =>
+      assertCanRunDestructiveSeed({ ALLOW_DESTRUCTIVE_SEED: "1", DATABASE_URL: "not a url" })
+    ).toThrow("an unreadable DATABASE_URL");
+  });
 });

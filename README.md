@@ -177,7 +177,7 @@ See `.env.example` for the full template. Required in production:
    - Privacy policy: `<your public app URL>/privacy`
    - Terms: `<your public app URL>/terms`
 
-Do not run `npm run db:seed` against production. That command creates a local dev user and demo pantry data. It is guarded and only runs outside production with:
+Do not run `npm run db:seed` against production. That command creates a local dev user and demo pantry data. It is guarded: it refuses when `NODE_ENV=production` or when `DATABASE_URL` points anywhere other than this machine (`localhost`, `127.0.0.1`, or `::1`), and it only runs with:
 
 ```bash
 ALLOW_DESTRUCTIVE_SEED=1 npm run db:seed
