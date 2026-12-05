@@ -39,8 +39,3 @@ next-env.d.ts
 .*/
 !/.github/
 !/.github/**
-/docs/
-PRODUCT.md
-DESIGN.md
-DESIGN.json
-AUDIT.md
