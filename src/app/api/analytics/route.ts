@@ -1,4 +1,5 @@
-import { checkAnalyticsEventRateLimit } from "@/lib/rate-limits";
+import type { RateLimitResult } from "@/lib/rate-limit";
+import { checkAnalyticsEventRateLimit, checkAnalyticsTotalRateLimit } from "@/lib/rate-limits";
 import { auth } from "@/auth";
 import { db } from "@/db";
 import { analyticsEvents } from "@/db/schema";
@@ -35,18 +36,27 @@ function normalizedHeader(value: string | null, maxLength: number): string | nul
   return text ? text.slice(0, maxLength) : null;
 }
 
-function firstHeaderValue(value: string | null): string | null {
-  return value?.split(",")[0]?.trim() || null;
+// Railway's edge sets X-Real-IP itself, replacing any copy the client sends.
+// Without it, use the last X-Forwarded-For entry: the one the proxy nearest
+// this server added. Earlier entries are whatever the client chose to send.
+function clientAddress(request: Request): string {
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
+  const forwarded = request.headers
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  return forwarded?.at(-1) ?? "unknown";
 }
 
-function analyticsRateLimitKeys(request: Request, visitorId: string): string[] {
-  const clientAddress =
-    firstHeaderValue(request.headers.get("x-forwarded-for")) ??
-    firstHeaderValue(request.headers.get("cf-connecting-ip")) ??
-    firstHeaderValue(request.headers.get("x-real-ip")) ??
-    "unknown";
-
-  return [`visitor:${visitorId}`, `client:${clientAddress}`];
+function checkAnalyticsRateLimits(request: Request, visitorId: string): RateLimitResult {
+  for (const key of [`visitor:${visitorId}`, `client:${clientAddress(request)}`]) {
+    const result = checkAnalyticsEventRateLimit(key);
+    if (!result.ok) return result;
+  }
+  return checkAnalyticsTotalRateLimit("all");
 }
 
 async function getOptionalUserId(): Promise<string | null> {
@@ -77,17 +87,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: validation.error }, { status: 400 });
   }
 
-  for (const key of analyticsRateLimitKeys(request, validation.data.visitorId)) {
-    const rateLimit = checkAnalyticsEventRateLimit(key);
-    if (!rateLimit.ok) {
-      return NextResponse.json(
-        { error: "Too many analytics events." },
-        {
-          status: 429,
-          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-        }
-      );
-    }
+  const rateLimit = checkAnalyticsRateLimits(request, validation.data.visitorId);
+  if (!rateLimit.ok) {
+    return NextResponse.json(
+      { error: "Too many analytics events." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      }
+    );
   }
 
   await db.insert(analyticsEvents).values({

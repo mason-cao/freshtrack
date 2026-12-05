@@ -3,6 +3,8 @@ import { createRateLimiter } from "./rate-limit";
 export const MUTATION_RATE_LIMIT = 60;
 export const PRODUCT_LOOKUP_RATE_LIMIT = 30;
 export const ANALYTICS_EVENT_RATE_LIMIT = 120;
+/** All analytics events one process accepts per window, whoever sends them. */
+export const ANALYTICS_TOTAL_RATE_LIMIT = 600;
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 export const MAX_RATE_LIMIT_BUCKETS = 10_000;
 
@@ -25,3 +27,5 @@ function policy(name: string, limit: number) {
 export const checkMutationRateLimit = policy("mutations", MUTATION_RATE_LIMIT);
 export const checkProductLookupRateLimit = policy("products", PRODUCT_LOOKUP_RATE_LIMIT);
 export const checkAnalyticsEventRateLimit = policy("analytics", ANALYTICS_EVENT_RATE_LIMIT);
+/** The public analytics endpoint's ceiling, for senders that rotate addresses or visitor ids. */
+export const checkAnalyticsTotalRateLimit = policy("analytics-total", ANALYTICS_TOTAL_RATE_LIMIT);

@@ -17,6 +17,26 @@ vi.mock("@/auth", () => ({
 }));
 
 import { POST } from "./route";
+import { ANALYTICS_EVENT_RATE_LIMIT, ANALYTICS_TOTAL_RATE_LIMIT } from "@/lib/rate-limits";
+
+// The limiters keep their buckets on globalThis; empty them so tests stay independent.
+function resetRateLimits() {
+  const stores = (globalThis as { freshtrackRateLimits?: Map<string, Map<string, number[]>> })
+    .freshtrackRateLimits;
+  for (const buckets of stores?.values() ?? []) buckets.clear();
+}
+
+async function postRepeatedly(
+  count: number,
+  request: (i: number) => { visitorId: string; headers: Record<string, string> }
+) {
+  let response: Response | null = null;
+  for (let i = 0; i < count; i++) {
+    const { visitorId, headers } = request(i);
+    response = await POST(analyticsRequest({ eventName: "page_view", visitorId, path: "/" }, headers));
+  }
+  return response;
+}
 
 function analyticsRequest(body: unknown, headers: Record<string, string> = {}) {
   return new Request(`${TEST_ORIGIN}/api/analytics`, {
@@ -35,6 +55,7 @@ describe("POST /api/analytics", () => {
   beforeEach(() => {
     dbMock.insert.mockReset();
     authMock.mockReset();
+    resetRateLimits();
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", TEST_ORIGIN);
     vi.stubEnv("AUTH_URL", TEST_ORIGIN);
   });
@@ -135,5 +156,40 @@ describe("POST /api/analytics", () => {
     }
 
     expect(response?.status).toBe(429);
+  });
+
+  it("ignores the client-supplied start of X-Forwarded-For", async () => {
+    dbMock.insert.mockReturnValue({ values: vi.fn(async () => undefined) });
+
+    const response = await postRepeatedly(ANALYTICS_EVENT_RATE_LIMIT + 1, (i) => ({
+      visitorId: `rotating-visitor-${i}`,
+      headers: { "x-forwarded-for": `10.0.0.${i % 250}, 198.51.100.7` },
+    }));
+
+    expect(response?.status).toBe(429);
+  });
+
+  it("keys on the edge-set X-Real-IP over X-Forwarded-For", async () => {
+    dbMock.insert.mockReturnValue({ values: vi.fn(async () => undefined) });
+
+    const response = await postRepeatedly(ANALYTICS_EVENT_RATE_LIMIT + 1, (i) => ({
+      visitorId: `real-ip-visitor-${i}`,
+      headers: { "x-real-ip": "198.51.100.8", "x-forwarded-for": `10.1.0.${i % 250}` },
+    }));
+
+    expect(response?.status).toBe(429);
+  });
+
+  it("caps the total accepted per process when addresses and visitors both rotate", async () => {
+    const insertValues = vi.fn(async () => undefined);
+    dbMock.insert.mockReturnValue({ values: insertValues });
+
+    const response = await postRepeatedly(ANALYTICS_TOTAL_RATE_LIMIT + 1, (i) => ({
+      visitorId: `spread-visitor-${i}`,
+      headers: { "x-real-ip": `192.0.${Math.floor(i / 250)}.${i % 250}` },
+    }));
+
+    expect(response?.status).toBe(429);
+    expect(insertValues).toHaveBeenCalledTimes(ANALYTICS_TOTAL_RATE_LIMIT);
   });
 });
