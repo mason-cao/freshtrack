@@ -9,6 +9,7 @@ function renderDiveBar(resultCount: number, resultTotal = resultCount) {
     <RecipeDiveBar
       search=""
       onSearchChange={noop}
+      searchResetKey={0}
       cuisine={null}
       onCuisineChange={noop}
       cuisineOptions={[]}
@@ -30,6 +31,10 @@ describe("RecipeDiveBar", () => {
 
   it("keeps the compact count when all matching recipes are loaded", () => {
     expect(renderDiveBar(42)).toContain("42 recipes");
+  });
+
+  it("uses the singular for a single recipe", () => {
+    expect(renderDiveBar(1)).toContain(">1 recipe<");
   });
 
   it("does not offer a time filter, since most catalog recipes have no times", () => {

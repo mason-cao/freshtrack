@@ -31,10 +31,16 @@ const item = {
 
 export default function RecipesPage() {
   const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const [searchResetKey, setSearchResetKey] = useState(0);
   const {
     suggestions, diveRecipes, cuisineOptions, categoryOptions, query, updateQuery, clearFilters,
     loading, loadingMore, searching, error, diveTotal, hasActiveFilters, canShowMore, refresh, showMore,
   } = useRecipeCatalog();
+
+  function handleClearFilters() {
+    clearFilters();
+    setSearchResetKey((key) => key + 1);
+  }
 
   if (loading) {
     return <LoadingState label="Loading recipes" />;
@@ -101,6 +107,7 @@ export default function RecipesPage() {
           <RecipeDiveBar
             search={query.search}
             onSearchChange={(value) => updateQuery({ search: value })}
+            searchResetKey={searchResetKey}
             cuisine={query.cuisine}
             onCuisineChange={(value) => updateQuery({ cuisine: value })}
             cuisineOptions={cuisineOptions}
@@ -156,7 +163,7 @@ export default function RecipesPage() {
                   : "Recipes have not been added for this environment yet."
               }
               actionLabel={hasActiveFilters ? "Clear filters" : undefined}
-              onAction={hasActiveFilters ? clearFilters : undefined}
+              onAction={hasActiveFilters ? handleClearFilters : undefined}
             />
           </div>
         )}

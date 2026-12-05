@@ -264,7 +264,7 @@ src/
 │   ├── seed.ts       # Local dev seed script with realistic data
 │   ├── seed-categories.ts # Production-safe global category seed
 │   └── seed-recipes.ts # Production-safe global recipe seed
-├── lib/              # Framework-free logic: validation, dates, matching, guards
+├── lib/              # Shared logic: validation, dates, matching, session and API guards
 └── types/            # NextAuth type augmentation
 ```
 

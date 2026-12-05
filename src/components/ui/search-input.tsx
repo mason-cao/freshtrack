@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 
 const COMMIT_DELAY_MS = 300;
@@ -17,17 +17,30 @@ interface SearchInputProps {
 
 export function SearchInput({ value, onChange, placeholder, label, countLabel }: SearchInputProps) {
   const [text, setText] = useState(value);
+  // The text last handed to onChange. When it comes back as `value` it is this
+  // field's own commit, which must not overwrite anything typed since.
+  const sentText = useRef<string | null>(null);
+
+  function commit(next: string) {
+    sentText.current = next;
+    onChange(next);
+  }
+  // Uses the latest onChange, so a parent passing a new function on every render
+  // doesn't restart the wait below.
+  const commitTyped = useEffectEvent(commit);
 
   // Follow changes made elsewhere, such as a "Clear filters" button.
   useEffect(() => {
-    setText(value);
+    const ownCommit = sentText.current;
+    sentText.current = null;
+    if (value !== ownCommit) setText(value);
   }, [value]);
 
   useEffect(() => {
     if (text === value) return;
-    const timer = setTimeout(() => onChange(text), COMMIT_DELAY_MS);
+    const timer = setTimeout(() => commitTyped(text), COMMIT_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [text, value, onChange]);
+  }, [text, value]);
 
   return (
     <div className="relative">
@@ -46,7 +59,7 @@ export function SearchInput({ value, onChange, placeholder, label, countLabel }:
             type="button"
             onClick={() => {
               setText("");
-              onChange("");
+              if (value !== "") commit("");
             }}
             className="cursor-pointer rounded-full p-1 text-stone-400 transition-colors duration-200 hover:bg-warm-50 hover:text-stone-700"
             aria-label="Clear search"
