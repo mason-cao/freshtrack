@@ -19,6 +19,38 @@ export function LoadingState({ label = "Loading" }: { label?: string }) {
   );
 }
 
+/** A failed request reported next to content that is still on screen. */
+export function InlineError({
+  title,
+  message,
+  onRetry,
+}: {
+  title: string;
+  message: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-terracotta-100 bg-terracotta-50 px-3 py-2 text-sm text-terracotta-700"
+      role="alert"
+    >
+      <p className="min-w-0">
+        <span className="font-semibold">{title}</span> {message}
+      </p>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onRetry}
+        className="border-terracotta-200 bg-warm-white text-terracotta-700 hover:bg-terracotta-100"
+      >
+        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+        Try again
+      </Button>
+    </div>
+  );
+}
+
 export function ErrorState({
   message,
   onRetry,

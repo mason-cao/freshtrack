@@ -14,6 +14,8 @@ const loadFacets = (signal: AbortSignal) => fetchJson<RecipeFacets>("/api/recipe
 export function useRecipeCatalog() {
   const [diveRecipes, setDiveRecipes] = useState<Recipe[]>([]);
   const [loading, setLoading] = useState(true);
+  // Once any page has loaded, later failures leave the results on screen.
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +54,8 @@ export function useRecipeCatalog() {
     setDiveOffset(0);
     setRefreshKey((key) => key + 1);
   }, []);
+  // Repeat the request that failed, at the same offset, keeping what is shown.
+  const retry = useCallback(() => setRefreshKey((key) => key + 1), []);
   useEffect(() => subscribeToPantryUpdates(refresh), [refresh]);
 
   useEffect(() => {
@@ -75,6 +79,7 @@ export function useRecipeCatalog() {
         setDiveRecipes((current) => data.offset === 0 ? data.recipes : uniqueRecipeRows(current, data.recipes));
         setDiveTotal(data.total);
         setNextOffset(data.offset + data.recipes.length);
+        setHasLoaded(true);
         setLoading(false);
       })
       .catch((err) => {
@@ -99,10 +104,14 @@ export function useRecipeCatalog() {
     query.category !== null ||
     query.maxMinutes !== null;
   const canShowMore = nextOffset > diveOffset && nextOffset < diveTotal && nextOffset <= MAX_RECIPE_QUERY_OFFSET;
+  // Any change of query or a refresh resets the offset, so a failure at a
+  // non-zero offset is always a "Show more" request.
+  const loadMoreFailed = error !== null && diveOffset > 0;
 
   return {
     suggestions, diveRecipes, cuisineOptions: facets?.cuisines ?? [], categoryOptions: facets?.categories ?? [],
-    query, updateQuery, clearFilters, loading, loadingMore, searching, error, diveTotal, hasActiveFilters, canShowMore,
-    refresh, showMore: () => { if (canShowMore && !searching && !loadingMore) setDiveOffset(nextOffset); },
+    query, updateQuery, clearFilters, loading, loadingMore, searching, error, hasLoaded, loadMoreFailed, diveTotal,
+    hasActiveFilters, canShowMore, refresh, retry,
+    showMore: () => { if (canShowMore && !searching && !loadingMore) setDiveOffset(nextOffset); },
   };
 }

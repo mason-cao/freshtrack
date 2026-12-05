@@ -138,3 +138,42 @@ it("advances recipe pagination by the server offset even when pages overlap", as
   expect(offsets).toEqual([0, 2, 4]);
   expect(container.querySelector("button")!.disabled).toBe(true);
 });
+
+it("keeps loaded recipes when Show more fails and retries the same page", async () => {
+  const offsets: number[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (url === "/api/recipes/facets") return Response.json({ cuisines: [], categories: [] });
+    if (url === "/api/recipes/suggestions") return Response.json([]);
+    const offset = Number(new URL(url, "https://freshtrack.test").searchParams.get("offset"));
+    offsets.push(offset);
+    if (offset === 2 && offsets.filter((seen) => seen === 2).length === 1) {
+      return Response.json({ error: "Database is busy." }, { status: 503 });
+    }
+    return Response.json({
+      recipes: (offset === 0 ? [1, 2] : [3]).map((id) => ({ id, name: String(id) })),
+      offset, limit: 2, total: 3,
+    });
+  }));
+  function Catalog() {
+    const { diveRecipes, showMore, retry, error, loadMoreFailed, hasLoaded } = useRecipeCatalog();
+    return (
+      <>
+        <p id="ids">{diveRecipes.map((recipe) => recipe.id).join(",")}</p>
+        <p id="error">{error && `${loadMoreFailed ? "more" : "page"}|${hasLoaded}|${error}`}</p>
+        <button id="more" onClick={showMore} />
+        <button id="retry" onClick={retry} />
+      </>
+    );
+  }
+  const text = (id: string) => container.querySelector(`#${id}`)!.textContent;
+
+  await act(async () => root.render(<Catalog />));
+  await act(async () => container.querySelector<HTMLButtonElement>("#more")!.click());
+  expect(text("ids")).toBe("1,2");
+  expect(text("error")).toBe("more|true|Database is busy.");
+
+  await act(async () => container.querySelector<HTMLButtonElement>("#retry")!.click());
+  expect(text("ids")).toBe("1,2,3");
+  expect(text("error")).toBe("");
+  expect(offsets).toEqual([0, 2, 2]);
+});

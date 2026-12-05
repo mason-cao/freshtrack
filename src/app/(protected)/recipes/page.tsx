@@ -8,7 +8,7 @@ import { RecipeDiveBar } from "@/components/recipes/recipe-dive-bar";
 import { BookOpen, Compass, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { useRecipeCatalog } from "@/hooks/use-recipe-catalog";
-import { ErrorState, LoadingState } from "@/components/ui/async-state";
+import { ErrorState, InlineError, LoadingState } from "@/components/ui/async-state";
 
 import type { Recipe } from "@/lib/recipes";
 
@@ -34,7 +34,8 @@ export default function RecipesPage() {
   const [searchResetKey, setSearchResetKey] = useState(0);
   const {
     suggestions, diveRecipes, cuisineOptions, categoryOptions, query, updateQuery, clearFilters,
-    loading, loadingMore, searching, error, diveTotal, hasActiveFilters, canShowMore, refresh, showMore,
+    loading, loadingMore, searching, error, hasLoaded, loadMoreFailed, diveTotal, hasActiveFilters, canShowMore,
+    retry, showMore,
   } = useRecipeCatalog();
 
   function handleClearFilters() {
@@ -46,11 +47,13 @@ export default function RecipesPage() {
     return <LoadingState label="Loading recipes" />;
   }
 
-  if (error) {
+  // Only a first load with nothing to show takes over the page; later failures
+  // are reported inline so the results already on screen stay.
+  if (error && !hasLoaded) {
     return (
       <ErrorState
         message={error}
-        onRetry={refresh}
+        onRetry={retry}
       />
     );
   }
@@ -121,6 +124,12 @@ export default function RecipesPage() {
           />
         </div>
 
+        {error && !loadMoreFailed && (
+          <div className="mb-4">
+            <InlineError title="Couldn't update the recipes." message={error} onRetry={retry} />
+          </div>
+        )}
+
         {diveRecipes.length > 0 ? (
           <div className="space-y-5" aria-busy={searching}>
             <motion.div
@@ -138,6 +147,10 @@ export default function RecipesPage() {
                 </motion.div>
               ))}
             </motion.div>
+
+            {loadMoreFailed && error && (
+              <InlineError title="Couldn't load more recipes." message={error} onRetry={retry} />
+            )}
 
             {canShowMore && (
               <div className="flex justify-center">
