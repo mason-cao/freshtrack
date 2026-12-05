@@ -40,6 +40,7 @@ export default function PantryPage() {
   });
   const items = useMemo(() => data ?? [], [data]);
   const [search, setSearch] = useState("");
+  const [searchResetKey, setSearchResetKey] = useState(0);
   const [filter, setFilter] = useState<PantryFilter>("all");
   const [sort, setSort] = useState<PantrySort>("expiry");
   const [addOpen, setAddOpen] = useState(false);
@@ -105,6 +106,7 @@ export default function PantryPage() {
   function clearFilters() {
     setSearch("");
     setFilter("all");
+    setSearchResetKey((key) => key + 1);
   }
 
   async function handleClearPantry() {
@@ -191,6 +193,7 @@ export default function PantryPage() {
       <SearchFilterBar
         search={search}
         onSearchChange={setSearch}
+        searchResetKey={searchResetKey}
         filter={filter}
         onFilterChange={setFilter}
         sort={sort}

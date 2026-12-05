@@ -21,6 +21,8 @@ const ALL = "__all__";
 interface RecipeDiveBarProps {
   search: string;
   onSearchChange: (value: string) => void;
+  /** Change it to drop search text that is still being typed, as "Clear filters" does. */
+  searchResetKey: number;
   cuisine: string | null;
   onCuisineChange: (value: string | null) => void;
   cuisineOptions: string[];
@@ -36,6 +38,7 @@ interface RecipeDiveBarProps {
 export function RecipeDiveBar({
   search,
   onSearchChange,
+  searchResetKey,
   cuisine,
   onCuisineChange,
   cuisineOptions,
@@ -50,11 +53,12 @@ export function RecipeDiveBar({
   const resultLabel =
     resultTotal > resultCount
       ? `${resultCount}/${resultTotal} recipes`
-      : `${resultCount} recipes`;
+      : `${resultCount} ${resultCount === 1 ? "recipe" : "recipes"}`;
 
   return (
     <div className="space-y-3">
       <SearchInput
+        key={searchResetKey}
         value={search}
         onChange={onSearchChange}
         placeholder="Search recipes..."

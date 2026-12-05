@@ -34,6 +34,8 @@ const sortOptions: { value: PantrySort; label: string }[] = [
 interface SearchFilterBarProps {
   search: string;
   onSearchChange: (value: string) => void;
+  /** Change it to drop search text that is still being typed, as "Clear filters" does. */
+  searchResetKey: number;
   filter: PantryFilter;
   onFilterChange: (value: PantryFilter) => void;
   sort: PantrySort;
@@ -47,6 +49,7 @@ interface SearchFilterBarProps {
 export function SearchFilterBar({
   search,
   onSearchChange,
+  searchResetKey,
   filter,
   onFilterChange,
   sort,
@@ -59,11 +62,12 @@ export function SearchFilterBar({
   return (
     <div className="space-y-3">
       <SearchInput
+        key={searchResetKey}
         value={search}
         onChange={onSearchChange}
         placeholder="Search items..."
         label="Search pantry items"
-        countLabel={`${itemCount} items`}
+        countLabel={`${itemCount} ${itemCount === 1 ? "item" : "items"}`}
       />
 
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">

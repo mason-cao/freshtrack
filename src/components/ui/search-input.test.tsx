@@ -24,10 +24,20 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render(value: string) {
+async function render(
+  value: string,
+  { handleChange = onChange, resetKey = 0 }: { handleChange?: (value: string) => void; resetKey?: number } = {}
+) {
   await act(async () =>
     root.render(
-      <SearchInput value={value} onChange={onChange} placeholder="Search" label="Search" countLabel="3 items" />
+      <SearchInput
+        key={resetKey}
+        value={value}
+        onChange={handleChange}
+        placeholder="Search"
+        label="Search"
+        countLabel="3 items"
+      />
     )
   );
   return container.querySelector("input")!;
@@ -66,5 +76,52 @@ describe("SearchInput", () => {
 
     await render("soup");
     expect(input.value).toBe("soup");
+  });
+
+  it("keeps text typed after a commit when that commit comes back as the value", async () => {
+    const input = await render("");
+    await type(input, "pa");
+    await act(async () => vi.advanceTimersByTime(300));
+    expect(onChange).toHaveBeenLastCalledWith("pa");
+
+    // A keystroke lands before the parent re-renders with the committed text.
+    await type(input, "pas");
+    await render("pa");
+    expect(input.value).toBe("pas");
+
+    await act(async () => vi.advanceTimersByTime(300));
+    expect(onChange).toHaveBeenLastCalledWith("pas");
+  });
+
+  it("still follows an outside change that matches an earlier commit", async () => {
+    const input = await render("");
+    await type(input, "pa");
+    await act(async () => vi.advanceTimersByTime(300));
+    await render("pa");
+    await render("");
+    expect(input.value).toBe("");
+
+    await render("pa");
+    expect(input.value).toBe("pa");
+  });
+
+  it("does not restart the wait when the parent passes a new onChange", async () => {
+    const input = await render("");
+    await type(input, "pa");
+    await act(async () => vi.advanceTimersByTime(200));
+    await render("", { handleChange: (value) => onChange(value) });
+
+    await act(async () => vi.advanceTimersByTime(100));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("pa");
+  });
+
+  it("drops text still being typed when its reset key changes", async () => {
+    const input = await render("");
+    await type(input, "ab");
+    const resetInput = await render("", { resetKey: 1 });
+    expect(resetInput.value).toBe("");
+
+    await act(async () => vi.advanceTimersByTime(1000));
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { WasteRateRing } from "@/components/stats/waste-rate-ring";
+import { ChartErrorBoundary } from "@/components/stats/chart-error-boundary";
 import {
   Card,
   CardContent,
@@ -28,8 +30,10 @@ import { useResource } from "@/hooks/use-resource";
 
 const loadStats = (signal: AbortSignal) => fetchJson<StatsSummary>("/api/stats", { signal });
 
-// The charting library is the heaviest code on this page; load it alongside
-// the stats request instead of holding up the first render.
+// The charting library is the heaviest code on this page, so it ships as its
+// own chunk instead of holding up the first render. dynamic() only fetches that
+// chunk when the chart first renders, which is after the stats arrive, so the
+// page also starts the download on mount (see StatsPage).
 const MonthlyBarChart = dynamic(
   () => import("@/components/stats/monthly-bar-chart").then((module) => module.MonthlyBarChart),
   {
@@ -59,6 +63,12 @@ export default function StatsPage() {
   const { data: stats, loading, error, refresh } = useResource(loadStats, {
     subscribe: subscribeToPantryUpdates,
   });
+
+  // Download the chart chunk alongside the stats request. A failure here is
+  // left to surface when the chart renders, inside its error boundary.
+  useEffect(() => {
+    import("@/components/stats/monthly-bar-chart").catch(() => {});
+  }, []);
 
   if (loading && !stats) {
     return <LoadingState label="Loading statistics" />;
@@ -245,7 +255,9 @@ export default function StatsPage() {
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-5 xl:p-6">
-            <MonthlyBarChart data={stats.monthly} variant="items" />
+            <ChartErrorBoundary>
+              <MonthlyBarChart data={stats.monthly} variant="items" />
+            </ChartErrorBoundary>
           </CardContent>
         </Card>
 
@@ -264,7 +276,9 @@ export default function StatsPage() {
             </div>
           </CardHeader>
           <CardContent className="p-4 pt-5 xl:p-6">
-            <MonthlyBarChart data={stats.monthly} variant="value" />
+            <ChartErrorBoundary>
+              <MonthlyBarChart data={stats.monthly} variant="value" />
+            </ChartErrorBoundary>
           </CardContent>
         </Card>
       </motion.div>
