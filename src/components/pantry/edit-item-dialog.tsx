@@ -7,6 +7,7 @@ import { Trash2 } from "lucide-react";
 import { fetchJson } from "@/lib/api-client";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
 import { itemFormPatch, itemFormValues } from "@/lib/item-form";
+import { checkItemDateOrder } from "@/lib/item-validation";
 import { useCategories, useItemForm } from "@/hooks/use-item-form";
 import { ItemBasicsFields, ItemDetailsFields } from "./item-form-fields";
 import type { PantryItem } from "@/lib/pantry";
@@ -41,6 +42,19 @@ export function EditItemDialog({ item, open, onOpenChange, onSaved }: EditItemDi
     const patch = itemFormPatch(values, item);
     if (Object.keys(patch).length === 0) {
       onOpenChange(false);
+      return;
+    }
+
+    // Only when a date changes, so items saved before this check can still be renamed.
+    const datesChanged = "purchaseDate" in patch || "expirationDate" in patch;
+    const dateError = datesChanged
+      ? checkItemDateOrder({
+          purchaseDate: values.purchaseDate || item.purchaseDate,
+          expirationDate: values.expirationDate,
+        })
+      : null;
+    if (dateError) {
+      setError(dateError);
       return;
     }
 

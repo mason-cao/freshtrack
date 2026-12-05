@@ -7,7 +7,16 @@ import { ChevronDown, Loader2, Plus, ScanBarcode } from "lucide-react";
 import { trackAnalyticsEvent } from "@/lib/analytics-client";
 import { recordPantryAction } from "@/lib/install-prompt-eligibility";
 import { fetchJson } from "@/lib/api-client";
-import { itemFormValues, productFormPatch, serializeItemForm, suggestExpiration } from "@/lib/item-form";
+import {
+  categoryExpiration,
+  followCategoryExpiration,
+  itemFormValues,
+  productFormPatch,
+  serializeItemForm,
+  suggestExpiration,
+  type ItemFormValues,
+} from "@/lib/item-form";
+import { checkItemDateOrder } from "@/lib/item-validation";
 import { useCategories, useItemForm } from "@/hooks/use-item-form";
 import { useProductLookup } from "@/hooks/use-product-lookup";
 import { BarcodeScanner } from "./barcode-scanner";
@@ -46,10 +55,20 @@ export function AddItemDialog({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
   const selectedCategory = categories.find((category) => String(category.id) === values.categoryId);
+  // Only claim the category's window when the date actually came from it.
+  const showsCategoryWindow =
+    selectedCategory !== undefined &&
+    values.expirationDate === categoryExpiration(values.categoryId, categories);
 
+  // Categories load after the dialog opens; fill the date for a category chosen before then.
   useEffect(() => {
     setValues((current) => suggestExpiration(current, categories));
-  }, [categories, values.categoryId, setValues]);
+  }, [categories, setValues]);
+
+  function handleFieldChange(field: keyof ItemFormValues, value: string) {
+    if (field !== "categoryId") return setField(field, value);
+    setValues((current) => followCategoryExpiration(current, { ...current, categoryId: value }, categories));
+  }
 
   useEffect(() => {
     if (!open) setScannerOpen(false);
@@ -59,7 +78,7 @@ export function AddItemDialog({
     setScannerOpen(false);
     void productLookup.lookup(barcode, (product) => {
       const patch = productFormPatch(product);
-      setValues((current) => suggestExpiration({ ...current, ...patch }, categories));
+      setValues((current) => followCategoryExpiration(current, { ...current, ...patch }, categories));
       if (patch.quantity) setDetailsOpen(true);
     });
   }
@@ -80,13 +99,21 @@ export function AddItemDialog({
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const addAnother = submitter instanceof HTMLButtonElement && submitter.value === ADD_ANOTHER;
     const addedName = values.name.trim();
+    const item = serializeItemForm(values);
+    const dateError = item.purchaseDate ? checkItemDateOrder(item) : null;
+    if (dateError) {
+      // The purchase date lives under Details, so open it next to the message.
+      setError(`${dateError} Check the purchase date under Details.`);
+      setDetailsOpen(true);
+      return;
+    }
     setSaving(addAnother ? "another" : "close");
     setError(null);
     try {
       await fetchJson("/api/items", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serializeItemForm(values)),
+        body: JSON.stringify(item),
       });
       trackAnalyticsEvent("item_added");
       recordPantryAction();
@@ -169,11 +196,11 @@ export function AddItemDialog({
           )}
 
           <ItemBasicsFields
-            idPrefix={formId} values={values} onChange={setField}
+            idPrefix={formId} values={values} onChange={handleFieldChange}
             categories={categories} loading={categoryResource.loading}
             error={categoryResource.error} onRetry={categoryResource.refresh}
           />
-          {selectedCategory && values.expirationDate && (
+          {selectedCategory && showsCategoryWindow && (
             <p className="rounded-lg bg-sage-50 px-3 py-2 text-xs text-sage-700">
               Using the usual {selectedCategory.defaultShelfLifeDays}-day window for {selectedCategory.name.toLowerCase()}.
             </p>

@@ -12,6 +12,16 @@ export async function categoryExists(categoryId: number): Promise<boolean> {
   return Boolean(row);
 }
 
+/** The stored dates of one of the user's items, or null if they have no such item. */
+export async function getItemDates(itemId: number, userId: string) {
+  const [row] = await db
+    .select({ purchaseDate: items.purchaseDate, expirationDate: items.expirationDate })
+    .from(items)
+    .where(and(eq(items.id, itemId), eq(items.userId, userId)))
+    .limit(1);
+  return row ?? null;
+}
+
 export async function hasReachedItemLimit(userId: string): Promise<boolean> {
   const [row] = await db
     .select({ value: count() })

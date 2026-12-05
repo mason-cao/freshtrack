@@ -101,12 +101,19 @@ function parseFields(payload: Record<string, unknown>): ValidationResult<ItemPat
   return { ok: true, data };
 }
 
+export const EXPIRATION_BEFORE_PURCHASE_ERROR = "Expiration date can't be before the purchase date.";
+
+/** An error when an item would expire before it was bought; YYYY-MM-DD strings compare as dates. */
+export function checkItemDateOrder(dates: Pick<ItemInput, "purchaseDate" | "expirationDate">): string | null {
+  return dates.expirationDate < dates.purchaseDate ? EXPIRATION_BEFORE_PURCHASE_ERROR : null;
+}
+
 export function validateCreateItemPayload(payload: unknown): ValidationResult<ItemInput> {
   if (!isRecord(payload)) return { ok: false, error: "Expected a JSON object." };
   if (!text(payload.name)) return { ok: false, error: "Item name is required." };
 
   // Create supplies every field; PATCH leaves omitted fields unchanged.
-  return parseFields({
+  const result = parseFields({
     name: payload.name,
     categoryId: payload.categoryId ?? null,
     quantity: payload.quantity === undefined || payload.quantity === "" ? 1 : payload.quantity,
@@ -116,6 +123,12 @@ export function validateCreateItemPayload(payload: unknown): ValidationResult<It
     costEstimate: payload.costEstimate ?? null,
     notes: payload.notes ?? null,
   }) as ValidationResult<ItemInput>;
+  if (!result.ok) return result;
+
+  // A defaulted purchase date is the server's (UTC) today, which can be a day
+  // ahead of the user's, so only a date the client chose is held to the order.
+  const dateError = text(payload.purchaseDate) ? checkItemDateOrder(result.data) : null;
+  return dateError ? { ok: false, error: dateError } : result;
 }
 
 export function validatePatchItemPayload(payload: unknown): ValidationResult<ItemPatch> {

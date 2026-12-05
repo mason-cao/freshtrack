@@ -28,4 +28,13 @@ describe("item field validation", () => {
     expect(validatePatchItemPayload({ costEstimate: "" })).toEqual({ ok: true, data: { costEstimate: null } });
     expect(validatePatchItemPayload({ unknown: 1 }).ok).toBe(false);
   });
+
+  it("rejects an expiration before a supplied purchase date, but not before a defaulted one", () => {
+    expect(validateCreateItemPayload({ ...required, purchaseDate: "2026-09-21" })).toEqual({
+      ok: false, error: "Expiration date can't be before the purchase date.",
+    });
+    expect(validateCreateItemPayload({ ...required, purchaseDate: "2026-09-20" }).ok).toBe(true);
+    // The defaulted purchase date is the server's today, which may be ahead of the user's.
+    expect(validateCreateItemPayload(required).ok).toBe(true);
+  });
 });

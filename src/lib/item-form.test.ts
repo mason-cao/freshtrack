@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { itemFormPatch, itemFormValues, productFormPatch, serializeItemForm, suggestExpiration } from "./item-form";
+import {
+  categoryExpiration,
+  followCategoryExpiration,
+  itemFormPatch,
+  itemFormValues,
+  productFormPatch,
+  serializeItemForm,
+  suggestExpiration,
+} from "./item-form";
 import type { PantryItem } from "./pantry";
 
 const item: PantryItem = {
@@ -32,5 +40,33 @@ describe("shared pantry form values", () => {
     expect(suggestExpiration(empty, categories).expirationDate).not.toBe("");
     const existing = itemFormValues(item);
     expect(suggestExpiration(existing, categories)).toBe(existing);
+  });
+
+  describe("followCategoryExpiration", () => {
+    const categories = [
+      { id: 1, name: "Produce", icon: "carrot", defaultShelfLifeDays: 5 },
+      { id: 2, name: "Dairy", icon: "milk", defaultShelfLifeDays: 7 },
+    ];
+    const dairy = suggestExpiration({ ...itemFormValues(), categoryId: "2" }, categories);
+
+    it("moves a suggested date to the new category's shelf life", () => {
+      const produce = followCategoryExpiration(dairy, { ...dairy, categoryId: "1" }, categories);
+      expect(produce.expirationDate).toBe(categoryExpiration("1", categories));
+      expect(produce.expirationDate).not.toBe(dairy.expirationDate);
+    });
+
+    it("keeps a date the user picked", () => {
+      const picked = { ...dairy, expirationDate: "2099-01-01" };
+      expect(followCategoryExpiration(picked, { ...picked, categoryId: "1" }, categories).expirationDate)
+        .toBe("2099-01-01");
+    });
+
+    it("keeps the date when the category is cleared, and fills an empty one", () => {
+      expect(followCategoryExpiration(dairy, { ...dairy, categoryId: "" }, categories).expirationDate)
+        .toBe(dairy.expirationDate);
+      const empty = itemFormValues();
+      expect(followCategoryExpiration(empty, { ...empty, categoryId: "1" }, categories).expirationDate)
+        .toBe(categoryExpiration("1", categories));
+    });
   });
 });

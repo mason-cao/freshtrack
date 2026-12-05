@@ -39,12 +39,34 @@ export function itemFormPatch(values: ItemFormValues, item: PantryItem): Partial
   );
 }
 
+/** The expiration date a category's usual shelf life gives an item bought today. */
+export function categoryExpiration(categoryId: string, categories: PantryCategory[]): string | null {
+  const category = categories.find((entry) => String(entry.id) === categoryId);
+  return category ? addDaysToDateInput(category.defaultShelfLifeDays) : null;
+}
+
 export function suggestExpiration(values: ItemFormValues, categories: PantryCategory[]): ItemFormValues {
   if (values.expirationDate) return values;
-  const category = categories.find((entry) => String(entry.id) === values.categoryId);
-  return category
-    ? { ...values, expirationDate: addDaysToDateInput(category.defaultShelfLifeDays) }
-    : values;
+  const expirationDate = categoryExpiration(values.categoryId, categories);
+  return expirationDate ? { ...values, expirationDate } : values;
+}
+
+/**
+ * Apply an edit that may change the category. A date that was filled in from
+ * the old category's shelf life moves to the new category's; a date the user
+ * picked stays.
+ */
+export function followCategoryExpiration(
+  previous: ItemFormValues,
+  next: ItemFormValues,
+  categories: PantryCategory[]
+): ItemFormValues {
+  if (next.categoryId === previous.categoryId) return suggestExpiration(next, categories);
+
+  const wasSuggested = next.expirationDate === categoryExpiration(previous.categoryId, categories);
+  const expirationDate = categoryExpiration(next.categoryId, categories);
+  if (!expirationDate || (next.expirationDate && !wasSuggested)) return next;
+  return { ...next, expirationDate };
 }
 
 // Unsupported pack units must not turn a metric weight into a pantry count.

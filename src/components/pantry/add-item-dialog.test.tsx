@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { addDaysToDateInput } from "@/lib/dates";
 import { AddItemDialog } from "./add-item-dialog";
 
 vi.mock("@/lib/analytics-client", () => ({ trackAnalyticsEvent: vi.fn() }));
@@ -72,9 +73,12 @@ describe("AddItemDialog saving", () => {
     )!;
   }
 
-  async function fillAndClick(name: string, label: string) {
+  // After the default purchase date (today), so the date-order check passes.
+  const expiration = addDaysToDateInput(10);
+
+  async function fillAndClick(name: string, label: string, expirationDate = expiration) {
     await type(input('input[id$="-name"]'), name);
-    await type(input('input[id$="-expiration"]'), "2026-10-05");
+    await type(input('input[id$="-expiration"]'), expirationDate);
     await act(async () => button(label).click());
   }
 
@@ -87,7 +91,7 @@ describe("AddItemDialog saving", () => {
 
     await fillAndClick("Milk", "Save & add another");
 
-    expect(posted).toEqual([expect.objectContaining({ name: "Milk", expirationDate: "2026-10-05" })]);
+    expect(posted).toEqual([expect.objectContaining({ name: "Milk", expirationDate: expiration })]);
     expect(onItemAdded).toHaveBeenCalledTimes(1);
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
@@ -112,5 +116,21 @@ describe("AddItemDialog saving", () => {
     expect(posted).toHaveLength(1);
     expect(onItemAdded).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("stops an expiration before the purchase date and opens Details to show it", async () => {
+    const onItemAdded = vi.fn();
+    await act(async () =>
+      root.render(<AddItemDialog open onOpenChange={() => undefined} onItemAdded={onItemAdded} showTrigger={false} />)
+    );
+
+    await fillAndClick("Milk", "Add to Pantry", addDaysToDateInput(-3));
+
+    expect(posted).toHaveLength(0);
+    expect(onItemAdded).not.toHaveBeenCalled();
+    expect(document.querySelector('[role="alert"]')?.textContent).toContain(
+      "Expiration date can't be before the purchase date."
+    );
+    expect(document.querySelector('[id$="-details"]')?.className).not.toContain("hidden");
   });
 });
