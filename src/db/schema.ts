@@ -58,9 +58,8 @@ export const items = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("items_user_id_idx").on(table.userId),
-    index("items_user_status_idx").on(table.userId, table.status),
-    index("items_user_expiration_idx").on(table.userId, table.expirationDate),
+    // Every item query filters on user and status, and this also covers
+    // lookups by user alone (the cascade when a user is deleted).
     index("items_user_status_expiration_idx").on(
       table.userId,
       table.status,
@@ -90,7 +89,11 @@ export const recipes = pgTable(
   },
   (table) => [
     index("recipes_user_id_idx").on(table.userId),
+    // Alphabetical listing.
     index("recipes_name_idx").on(table.name),
+    // Substring search (ILIKE '%term%') on name or description.
+    index("recipes_name_trgm_idx").using("gin", table.name.op("gin_trgm_ops")),
+    index("recipes_description_trgm_idx").using("gin", table.description.op("gin_trgm_ops")),
     index("recipes_cuisine_idx").on(table.cuisine),
     index("recipes_category_idx").on(table.category),
   ]
@@ -109,7 +112,8 @@ export const recipeIngredients = pgTable(
   },
   (table) => [
     index("recipe_ingredients_recipe_id_idx").on(table.recipeId),
-    index("recipe_ingredients_name_idx").on(table.ingredientName),
+    // Substring matching of pantry item names against ingredients.
+    index("recipe_ingredients_name_trgm_idx").using("gin", table.ingredientName.op("gin_trgm_ops")),
   ]
 );
 
@@ -131,7 +135,6 @@ export const wasteLog = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("waste_log_user_id_idx").on(table.userId),
     index("waste_log_user_logged_at_idx").on(table.userId, table.loggedAt),
     index("waste_log_restore_idx").on(
       table.userId,
