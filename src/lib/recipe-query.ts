@@ -4,13 +4,11 @@ export interface RecipeQuery {
   search: string | null;
   cuisine: string | null;
   category: string | null;
-  maxMinutes: number | null;
   sort: "relevance" | "name";
   offset: number;
 }
 
 const MAX_TEXT_LENGTH = 80;
-export const MAX_RECIPE_QUERY_MINUTES = 24 * 60;
 export const MAX_RECIPE_QUERY_OFFSET = 2_000;
 
 function cleanText(value: string | null): string | null {
@@ -20,9 +18,7 @@ function cleanText(value: string | null): string | null {
 }
 
 export function parseRecipeQuery(params: URLSearchParams): RecipeQuery {
-  const maxRaw = params.get("maxMinutes");
   const offsetRaw = params.get("offset");
-  const maxNumber = maxRaw && /^\d+$/.test(maxRaw) ? Number(maxRaw) : Number.NaN;
   const offsetNumber =
     offsetRaw && /^\d+$/.test(offsetRaw) ? Number(offsetRaw) : Number.NaN;
 
@@ -30,10 +26,6 @@ export function parseRecipeQuery(params: URLSearchParams): RecipeQuery {
     search: cleanText(params.get("search")),
     cuisine: cleanText(params.get("cuisine")),
     category: cleanText(params.get("category")),
-    maxMinutes:
-      Number.isSafeInteger(maxNumber) && maxNumber > 0
-        ? Math.min(maxNumber, MAX_RECIPE_QUERY_MINUTES)
-        : null,
     sort: params.get("sort") === "name" ? "name" : "relevance",
     offset:
       Number.isSafeInteger(offsetNumber) && offsetNumber > 0

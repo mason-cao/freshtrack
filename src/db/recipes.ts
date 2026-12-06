@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, ilike, inArray, isNotNull, lte, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, gte, ilike, inArray, isNotNull, lte, notInArray, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { visibleRecipeWhere } from "@/db/recipe-visibility";
 import { items, recipeIngredients, recipes, users } from "@/db/schema";
@@ -75,12 +75,6 @@ function recipeConditions(userId: string, query: RecipeQuery): SQL | undefined {
   }
   if (query.cuisine) conditions.push(eq(recipes.cuisine, query.cuisine));
   if (query.category) conditions.push(eq(recipes.category, query.category));
-  if (query.maxMinutes != null) {
-    // Recipes without time data count as zero minutes: they cannot be shown to be slow.
-    conditions.push(
-      sql`(coalesce(${recipes.prepTimeMinutes}, 0) + coalesce(${recipes.cookTimeMinutes}, 0)) <= ${query.maxMinutes}`
-    );
-  }
 
   return and(...conditions);
 }

@@ -280,7 +280,6 @@ Most application routes are protected by middleware and require an authenticated
 |--------|----------|-------------|
 | GET/POST | `/api/auth/[...nextauth]` | Auth.js route handler |
 | GET | `/api/items` | List active pantry items |
-| GET | `/api/items?status=consumed` | List items by status: `active`, `consumed`, or `wasted` |
 | POST | `/api/items` | Add a new active item |
 | PATCH | `/api/items/:id` | Update an item |
 | DELETE | `/api/items/:id` | Remove an item |
@@ -289,7 +288,7 @@ Most application routes are protected by middleware and require an authenticated
 | POST | `/api/items/:id/restore` | Restore a consumed/wasted item to active and remove the latest matching log |
 | GET | `/api/categories` | List food categories |
 | GET | `/api/products/:barcode` | Look up a product by barcode (Open Food Facts, with a UPCitemdb name fallback) for add-item prefill |
-| GET | `/api/recipes` | List recipes with ingredients; supports `search`, `cuisine`, `category`, `maxMinutes`, `sort`, and `offset`, and annotates each with expiring-ingredient matches |
+| GET | `/api/recipes` | List recipes with ingredients; supports `search`, `cuisine`, `category`, `sort`, and `offset`, and annotates each with expiring-ingredient matches |
 | GET | `/api/recipes/suggestions` | Recipes using active items expiring within 5 days, best match first; `limit` caps the count |
 | GET | `/api/stats` | Waste and consumption statistics |
 | PATCH | `/api/account/settings` | Update reminder emails on/off and the browser time zone |

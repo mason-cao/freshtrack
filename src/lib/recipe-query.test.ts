@@ -8,12 +8,11 @@ function query(search: string): URLSearchParams {
 describe("parseRecipeQuery", () => {
   it("parses and trims all supported params", () => {
     expect(
-      parseRecipeQuery(query("search=  pasta &cuisine=Italian&category=Seafood&maxMinutes=30&sort=name"))
+      parseRecipeQuery(query("search=  pasta &cuisine=Italian&category=Seafood&sort=name"))
     ).toEqual({
       search: "pasta",
       cuisine: "Italian",
       category: "Seafood",
-      maxMinutes: 30,
       sort: "name",
       offset: 0,
     });
@@ -24,12 +23,10 @@ describe("parseRecipeQuery", () => {
       search: null,
       cuisine: null,
       category: null,
-      maxMinutes: null,
       sort: "relevance",
       offset: 0,
     });
-    expect(parseRecipeQuery(query("maxMinutes=0&search=%20%20&sort=bogus")).maxMinutes).toBeNull();
-    expect(parseRecipeQuery(query("maxMinutes=abc")).maxMinutes).toBeNull();
+    expect(parseRecipeQuery(query("search=%20%20")).search).toBeNull();
     expect(parseRecipeQuery(query("sort=bogus")).sort).toBe("relevance");
   });
 
@@ -39,11 +36,6 @@ describe("parseRecipeQuery", () => {
     expect(parseRecipeQuery(query("offset=abc")).offset).toBe(0);
     expect(parseRecipeQuery(query("offset=1e9")).offset).toBe(0);
     expect(parseRecipeQuery(query("offset=999999999")).offset).toBe(2_000);
-  });
-
-  it("caps maximum cooking time to one day", () => {
-    expect(parseRecipeQuery(query("maxMinutes=999999")).maxMinutes).toBe(1_440);
-    expect(parseRecipeQuery(query("maxMinutes=12minutes")).maxMinutes).toBeNull();
   });
 });
 

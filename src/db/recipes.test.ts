@@ -70,7 +70,6 @@ const baseQuery = {
   search: null,
   cuisine: null,
   category: null,
-  maxMinutes: null,
   sort: "relevance" as const,
   offset: 0,
 };

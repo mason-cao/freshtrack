@@ -28,7 +28,6 @@ export function useRecipeCatalog() {
     search: "",
     cuisine: null,
     category: null,
-    maxMinutes: null,
     sort: "relevance",
   });
 
@@ -42,8 +41,7 @@ export function useRecipeCatalog() {
       search: "",
       cuisine: null,
       category: null,
-      maxMinutes: null,
-      sort: current.sort,
+        sort: current.sort,
     }));
     setDiveOffset(0);
   }, []);
@@ -63,7 +61,6 @@ export function useRecipeCatalog() {
     if (query.search) params.set("search", query.search);
     if (query.cuisine) params.set("cuisine", query.cuisine);
     if (query.category) params.set("category", query.category);
-    if (query.maxMinutes) params.set("maxMinutes", String(query.maxMinutes));
     params.set("sort", query.sort);
     if (diveOffset > 0) params.set("offset", String(diveOffset));
 
@@ -101,8 +98,7 @@ export function useRecipeCatalog() {
   const hasActiveFilters =
     query.search !== "" ||
     query.cuisine !== null ||
-    query.category !== null ||
-    query.maxMinutes !== null;
+    query.category !== null;
   const canShowMore = nextOffset > diveOffset && nextOffset < diveTotal && nextOffset <= MAX_RECIPE_QUERY_OFFSET;
   // Any change of query or a refresh resets the offset, so a failure at a
   // non-zero offset is always a "Show more" request.

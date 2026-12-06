@@ -133,7 +133,7 @@ export default function RecipesPage() {
         {diveRecipes.length > 0 ? (
           <div className="space-y-5" aria-busy={searching}>
             <motion.div
-              key={`${query.search}|${query.cuisine}|${query.category}|${query.maxMinutes}|${query.sort}`}
+              key={`${query.search}|${query.cuisine}|${query.category}|${query.sort}`}
               variants={container}
               initial="hidden"
               animate="show"
@@ -152,7 +152,9 @@ export default function RecipesPage() {
               <InlineError title="Couldn't load more recipes." message={error} onRetry={retry} />
             )}
 
-            {canShowMore && (
+            {/* canShowMore turns false as soon as the next page is requested, so keep
+                the button up while it loads to show its "Loading..." state. */}
+            {(canShowMore || loadingMore) && (
               <div className="flex justify-center">
                 <button
                   type="button"
