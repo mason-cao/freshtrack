@@ -4,7 +4,8 @@ import type { SQL } from "drizzle-orm";
 
 const transaction = vi.hoisted(() => vi.fn());
 vi.mock("@/db", () => ({ db: { transaction } }));
-import { restoreItem } from "./items";
+import { createItem, restoreItem } from "./items";
+import { MAX_ITEMS_PER_USER } from "@/lib/item-validation";
 
 function mockRestore(item: { id: number; status: string } | undefined, latestLogId?: number) {
   const lock = vi.fn(async () => item ? [item] : []);
@@ -48,5 +49,41 @@ describe("restoreItem", () => {
     expect((await restoreItem(7, "other-owner")).status).toBe(404);
     expect(tx.update).not.toHaveBeenCalled();
     expect(tx.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("createItem", () => {
+  const input = {
+    name: "Milk", categoryId: null, quantity: 1, unit: "count", purchaseDate: "2026-12-05",
+    expirationDate: "2026-12-12", costEstimate: null, notes: null,
+  };
+
+  function mockCreate(activeCount: number) {
+    const lock = vi.fn(async () => [{ id: "owner" }]);
+    const countWhere = vi.fn(async () => [{ value: activeCount }]);
+    const values = vi.fn(() => ({ returning: async () => [{ id: 9, ...input }] }));
+    const tx = {
+      select: vi.fn()
+        .mockReturnValueOnce({ from: () => ({ where: () => ({ for: lock }) }) })
+        .mockReturnValueOnce({ from: () => ({ where: countWhere }) }),
+      insert: vi.fn(() => ({ values })),
+    };
+    transaction.mockImplementationOnce(async (callback) => callback(tx));
+    return { tx, lock, countWhere, values };
+  }
+
+  it("locks the user's row before counting, so simultaneous adds take turns", async () => {
+    const { tx, lock, countWhere, values } = mockCreate(MAX_ITEMS_PER_USER - 1);
+    await expect(createItem("owner", input)).resolves.toMatchObject({ id: 9 });
+    expect(lock).toHaveBeenCalledWith("update");
+    expect(lock.mock.invocationCallOrder[0]).toBeLessThan(countWhere.mock.invocationCallOrder[0]);
+    expect(countWhere.mock.invocationCallOrder[0]).toBeLessThan(tx.insert.mock.invocationCallOrder[0]);
+    expect(values).toHaveBeenCalledWith({ ...input, userId: "owner", status: "active" });
+  });
+
+  it("returns null without inserting once the user is at the limit", async () => {
+    const { tx } = mockCreate(MAX_ITEMS_PER_USER);
+    await expect(createItem("owner", input)).resolves.toBeNull();
+    expect(tx.insert).not.toHaveBeenCalled();
   });
 });

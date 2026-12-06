@@ -1,7 +1,7 @@
 import { db } from "@/db";
-import { categories, items, wasteLog } from "@/db/schema";
+import { categories, items, users, wasteLog } from "@/db/schema";
 import { and, count, desc, eq } from "drizzle-orm";
-import { MAX_ITEMS_PER_USER, type ItemAction } from "@/lib/item-validation";
+import { MAX_ITEMS_PER_USER, type ItemAction, type ItemInput } from "@/lib/item-validation";
 
 export async function categoryExists(categoryId: number): Promise<boolean> {
   const [row] = await db
@@ -22,12 +22,24 @@ export async function getItemDates(itemId: number, userId: string) {
   return row ?? null;
 }
 
-export async function hasReachedItemLimit(userId: string): Promise<boolean> {
-  const [row] = await db
-    .select({ value: count() })
-    .from(items)
-    .where(and(eq(items.userId, userId), eq(items.status, "active")));
-  return Number(row?.value ?? 0) >= MAX_ITEMS_PER_USER;
+/**
+ * Add an active item, or return null when the user already has
+ * MAX_ITEMS_PER_USER. The user's row is locked first, so two adds sent at
+ * once take turns and cannot both pass the count.
+ */
+export async function createItem(userId: string, data: ItemInput) {
+  return db.transaction(async (tx) => {
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
+
+    const [row] = await tx
+      .select({ value: count() })
+      .from(items)
+      .where(and(eq(items.userId, userId), eq(items.status, "active")));
+    if (Number(row?.value ?? 0) >= MAX_ITEMS_PER_USER) return null;
+
+    const [item] = await tx.insert(items).values({ ...data, userId, status: "active" }).returning();
+    return item;
+  });
 }
 
 export async function completeItem(

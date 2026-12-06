@@ -42,10 +42,6 @@ export function parseItemId(value: unknown): number | null {
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
-export function isItemStatus(value: string): value is ItemStatus {
-  return itemStatuses.includes(value as ItemStatus);
-}
-
 function requiredText(value: unknown, label: string, max: number): ValidationResult<string> {
   const data = text(value);
   if (!data) return { ok: false, error: `${label} cannot be empty.` };
