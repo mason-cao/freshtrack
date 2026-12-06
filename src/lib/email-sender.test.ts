@@ -64,6 +64,25 @@ describe("sendEmail via Resend", () => {
     });
   });
 
+  it("treats a reused idempotency key as already delivered, or as in progress", async () => {
+    const reused = fakeFetch(409, { name: "invalid_idempotent_request", message: "Key reused with a different payload." });
+    expect(await sendEmail(email, { apiKey: "k", fetchImpl: reused, env: {} })).toEqual({ ok: true, id: null });
+
+    const inFlight = fakeFetch(409, { name: "concurrent_idempotent_requests", message: "Still processing." });
+    expect(await sendEmail(email, { apiKey: "k", fetchImpl: inFlight, env: {} })).toMatchObject({
+      ok: false,
+      retryable: true,
+      rateLimited: false,
+    });
+
+    // Without a key, a 409 is an ordinary rejection.
+    const unkeyed = { ...email, idempotencyKey: undefined };
+    expect(await sendEmail(unkeyed, { apiKey: "k", fetchImpl: reused, env: {} })).toMatchObject({
+      ok: false,
+      retryable: false,
+    });
+  });
+
   it("does not retry messages Resend rejects", async () => {
     const result = await sendEmail(email, {
       apiKey: "k",

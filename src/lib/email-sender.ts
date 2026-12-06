@@ -71,10 +71,21 @@ export async function sendEmail(
     return failure(`Could not reach Resend: ${error instanceof Error ? error.message : "unknown error"}`, true);
   }
 
-  const body = (await response.json().catch(() => null)) as { id?: string; message?: string } | null;
+  const body = (await response.json().catch(() => null)) as
+    | { id?: string; name?: string; message?: string }
+    | null;
   if (response.ok) return { ok: true, id: body?.id ?? null };
 
   const detail = body?.message ? `: ${body.message}` : "";
+  if (response.status === 409 && email.idempotencyKey) {
+    // An earlier attempt with this key was accepted, then the payload changed
+    // (a retry after a timeout can pick a different recipe): it was delivered.
+    if (body?.name === "invalid_idempotent_request") return { ok: true, id: null };
+    // The earlier attempt is still in progress; Resend says retrying later is safe.
+    if (body?.name === "concurrent_idempotent_requests") {
+      return failure(`Resend is still processing this email (409)${detail}`, true);
+    }
+  }
   if (response.status === 429) return failure(`Resend rate limit reached (429)${detail}`, true, true);
   if (response.status >= 500) return failure(`Resend is unavailable (${response.status})${detail}`, true);
   return failure(`Resend rejected the email (${response.status})${detail}`, false);
