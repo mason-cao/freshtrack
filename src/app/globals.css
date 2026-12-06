@@ -41,9 +41,11 @@
   --shadow-warm-sm: 0 1px 4px rgba(120, 95, 50, 0.08);
   --shadow-warm: 0 2px 14px rgba(120, 95, 50, 0.10);
   --shadow-warm-lg: 0 14px 40px rgba(120, 95, 50, 0.14);
+}
 
-  /* Font */
-  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+/* Inline, so utilities use the next/font variable set on <html> directly. */
+@theme inline {
+  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
 }
 
 @layer base {

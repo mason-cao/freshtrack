@@ -26,7 +26,7 @@ export function buildContentSecurityPolicy({
   }
 
   const scriptSrc = ["'self'"];
-  const styleSrc = ["'self'", "https://fonts.googleapis.com"];
+  const styleSrc = ["'self'"];
 
   if (nonce) {
     scriptSrc.push(`'nonce-${nonce}'`, "'strict-dynamic'");
@@ -48,7 +48,7 @@ export function buildContentSecurityPolicy({
     directive("script-src", scriptSrc),
     directive("style-src", styleSrc),
     directive("style-src-attr", ["'unsafe-inline'"]),
-    directive("font-src", ["'self'", "https://fonts.gstatic.com", "data:"]),
+    directive("font-src", ["'self'", "data:"]),
     directive("img-src", [
       "'self'",
       "data:",

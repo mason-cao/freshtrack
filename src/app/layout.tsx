@@ -1,6 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import { DM_Sans } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
+
+// Self-hosted at build time, so pages make no requests to Google. The optical
+// size axis keeps large headings drawn the way the Google Fonts version drew them.
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
+  variable: "--font-dm-sans",
+});
 
 const defaultTitle = "FreshTrack. Stop throwing out groceries. Save money. Waste less food.";
 const defaultDescription =
@@ -82,15 +92,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={dmSans.variable}>
       <body className="bg-cream font-sans text-stone-900 antialiased">
         {children}
       </body>

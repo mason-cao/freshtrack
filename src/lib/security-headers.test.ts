@@ -67,4 +67,11 @@ describe("buildContentSecurityPolicy", () => {
       "connect-src 'self' https://accounts.google.com https://o4512174269136896.ingest.us.sentry.io"
     );
   });
+
+  it("serves styles and fonts only from the app itself", () => {
+    const policy = buildContentSecurityPolicy({ nonce: "test-nonce", isProduction: true });
+
+    expect(getDirective(policy, "style-src")).toBe("style-src 'self' 'nonce-test-nonce'");
+    expect(getDirective(policy, "font-src")).toBe("font-src 'self' data:");
+  });
 });
