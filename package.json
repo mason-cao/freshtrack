@@ -15,10 +15,10 @@
     "icons:generate": "node scripts/generate-pwa-icons.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed:categories": "npx tsx src/db/seed-categories.ts",
-    "db:seed:recipes": "npx tsx src/db/seed-recipes.ts",
-    "db:seed": "npx tsx src/db/seed.ts",
-    "db:import:recipes": "npx tsx src/db/import-mealdb.ts"
+    "db:seed:categories": "tsx src/db/seed-categories.ts",
+    "db:seed:recipes": "tsx src/db/seed-recipes.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:import:recipes": "tsx src/db/import-mealdb.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
@@ -42,7 +42,6 @@
     "tailwind-merge": "^3.6.0"
   },
   "overrides": {
-    "postcss": "8.5.23",
     "sharp": "$sharp",
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
