@@ -4,32 +4,35 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchJson } from "@/lib/api-client";
 import { subscribeToPantryUpdates } from "@/lib/pantry-events";
 import { uniqueRecipeRows } from "@/lib/recipe-results";
-import { MAX_RECIPE_QUERY_OFFSET } from "@/lib/recipe-query";
-import type { Recipe, RecipeFilters, RecipeFacets, RecipeResultsResponse } from "@/lib/recipes";
+import { DEFAULT_RECIPE_FILTERS, MAX_RECIPE_QUERY_OFFSET, recipeQueryParams } from "@/lib/recipe-query";
+import type {
+  Recipe, RecipeCatalogData, RecipeFilters, RecipeFacets, RecipeResultsResponse,
+} from "@/lib/recipes";
 import { useResource } from "./use-resource";
 
 const loadSuggestions = (signal: AbortSignal) => fetchJson<Recipe[]>("/api/recipes/suggestions", { signal });
 const loadFacets = (signal: AbortSignal) => fetchJson<RecipeFacets>("/api/recipes/facets", { signal });
 
-export function useRecipeCatalog() {
-  const [diveRecipes, setDiveRecipes] = useState<Recipe[]>([]);
-  const [loading, setLoading] = useState(true);
+/** `initial` is what the server already loaded for the opening query, if anything. */
+export function useRecipeCatalog(initial?: RecipeCatalogData) {
+  // The server's results stand in for the opening request; any change of
+  // query, offset, or a refresh fetches as usual.
+  const [seeded] = useState(() => initial !== undefined);
+  const [diveRecipes, setDiveRecipes] = useState<Recipe[]>(() => initial?.results.recipes ?? []);
+  const [loading, setLoading] = useState(!initial);
   // Once any page has loaded, later failures leave the results on screen.
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(initial !== undefined);
   const [loadingMore, setLoadingMore] = useState(false);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [diveOffset, setDiveOffset] = useState(0);
-  const [diveTotal, setDiveTotal] = useState(0);
-  const [nextOffset, setNextOffset] = useState(0);
+  const [diveTotal, setDiveTotal] = useState(initial?.results.total ?? 0);
+  const [nextOffset, setNextOffset] = useState(
+    initial ? initial.results.offset + initial.results.recipes.length : 0
+  );
 
-  const [query, setQuery] = useState<RecipeFilters>({
-    search: "",
-    cuisine: null,
-    category: null,
-    sort: "relevance",
-  });
+  const [query, setQuery] = useState<RecipeFilters>(DEFAULT_RECIPE_FILTERS);
 
   const updateQuery = useCallback((patch: Partial<RecipeFilters>) => {
     setQuery((current) => ({ ...current, ...patch }));
@@ -46,8 +49,11 @@ export function useRecipeCatalog() {
     setDiveOffset(0);
   }, []);
 
-  const { data: suggestions = [] } = useResource(loadSuggestions, { subscribe: subscribeToPantryUpdates });
-  const { data: facets } = useResource(loadFacets);
+  const { data: suggestions = [] } = useResource(loadSuggestions, {
+    subscribe: subscribeToPantryUpdates,
+    initialData: initial?.suggestions,
+  });
+  const { data: facets } = useResource(loadFacets, { initialData: initial?.facets });
   const refresh = useCallback(() => {
     setDiveOffset(0);
     setRefreshKey((key) => key + 1);
@@ -57,12 +63,8 @@ export function useRecipeCatalog() {
   useEffect(() => subscribeToPantryUpdates(refresh), [refresh]);
 
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (query.search) params.set("search", query.search);
-    if (query.cuisine) params.set("cuisine", query.cuisine);
-    if (query.category) params.set("category", query.category);
-    params.set("sort", query.sort);
-    if (diveOffset > 0) params.set("offset", String(diveOffset));
+    if (seeded && query === DEFAULT_RECIPE_FILTERS && diveOffset === 0 && refreshKey === 0) return;
+    const params = recipeQueryParams(query, diveOffset);
 
     setError(null);
     setLoadingMore(diveOffset > 0);
@@ -93,7 +95,7 @@ export function useRecipeCatalog() {
     return () => {
       controller.abort();
     };
-  }, [query, refreshKey, diveOffset]);
+  }, [seeded, query, refreshKey, diveOffset]);
 
   const hasActiveFilters =
     query.search !== "" ||

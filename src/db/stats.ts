@@ -1,7 +1,7 @@
 import { count, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { users, wasteLog } from "@/db/schema";
-import type { StatsAggregateRow } from "@/lib/stats-summary";
+import { buildStatsSummary, type StatsAggregateRow, type StatsSummary } from "@/lib/stats-summary";
 import { DEFAULT_TIME_ZONE, resolveTimeZone } from "@/lib/time-zone";
 
 // Postgres's answer to a zone name it does not know.
@@ -50,4 +50,9 @@ export async function getMonthlyStatsRows(userId: string): Promise<StatsAggregat
     if (timeZone === DEFAULT_TIME_ZONE || !isUnknownTimeZoneError(error)) throw error;
     return monthlyRows(userId, DEFAULT_TIME_ZONE);
   }
+}
+
+/** The Stats page's summary: totals and months in the user's time zone. */
+export async function getStatsSummary(userId: string): Promise<StatsSummary> {
+  return buildStatsSummary(await getMonthlyStatsRows(userId));
 }

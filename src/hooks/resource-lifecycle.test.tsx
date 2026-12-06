@@ -177,3 +177,55 @@ it("keeps loaded recipes when Show more fails and retries the same page", async 
   expect(text("error")).toBe("");
   expect(offsets).toEqual([0, 2, 2]);
 });
+
+it("uses server data in place of the first request, even under StrictMode", async () => {
+  const load = vi.fn(async () => "Fresh pantry");
+  function Probe() {
+    const { data, loading, refresh } = useResource<string>(load, { initialData: "Server pantry" });
+    return <button onClick={refresh}>{loading ? "Loading" : data}</button>;
+  }
+  await act(async () => root.render(<StrictMode><Probe /></StrictMode>));
+  expect(container.textContent).toBe("Server pantry");
+  expect(load).not.toHaveBeenCalled();
+
+  await act(async () => container.querySelector("button")!.click());
+  expect(load).toHaveBeenCalledTimes(1);
+  expect(container.textContent).toBe("Fresh pantry");
+});
+
+it("opens the recipe catalog from server data and fetches once the query changes", async () => {
+  const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ recipes: [{ id: 9, name: "9" }], offset: 0, limit: 2, total: 1 }));
+  vi.stubGlobal("fetch", fetchMock);
+  const initial = {
+    suggestions: [{ id: 5, name: "5" }],
+    facets: { cuisines: ["Thai"], categories: [] },
+    results: { recipes: [1, 2].map((id) => ({ id, name: String(id) })), offset: 0, limit: 2, total: 3 },
+  } as unknown as Parameters<typeof useRecipeCatalog>[0];
+  function Catalog() {
+    const { diveRecipes, suggestions, cuisineOptions, loading, hasLoaded, canShowMore, updateQuery, clearFilters } =
+      useRecipeCatalog(initial);
+    return (
+      <>
+        <p id="state">{`${loading}|${hasLoaded}|${canShowMore}|${suggestions.length}|${cuisineOptions.join()}`}</p>
+        <p id="ids">{diveRecipes.map((recipe) => recipe.id).join(",")}</p>
+        <button id="search" onClick={() => updateQuery({ search: "soup" })} />
+        <button id="clear" onClick={clearFilters} />
+      </>
+    );
+  }
+  const text = (id: string) => container.querySelector(`#${id}`)!.textContent;
+
+  await act(async () => root.render(<StrictMode><Catalog /></StrictMode>));
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(text("state")).toBe("false|true|true|1|Thai");
+  expect(text("ids")).toBe("1,2");
+
+  await act(async () => container.querySelector<HTMLButtonElement>("#search")!.click());
+  expect(fetchMock.mock.calls.map((call) => String(call[0]))).toEqual(["/api/recipes?search=soup&sort=relevance"]);
+  expect(text("ids")).toBe("9");
+
+  // Back to no filters is a new request, not the server's stale results.
+  await act(async () => container.querySelector<HTMLButtonElement>("#clear")!.click());
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(String(fetchMock.mock.calls[1][0])).toBe("/api/recipes?sort=relevance");
+});

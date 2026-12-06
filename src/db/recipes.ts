@@ -10,7 +10,7 @@ import {
 } from "@/lib/recipe-matching";
 import type { RecipeQuery } from "@/lib/recipe-query";
 import { RECIPE_RESULT_LIMIT, facetValues } from "@/lib/recipe-results";
-import type { Recipe, RecipeFacets, RecipeIngredient } from "@/lib/recipes";
+import type { Recipe, RecipeFacets, RecipeIngredient, RecipeResultsResponse } from "@/lib/recipes";
 import { addDaysToDate, localDateAndHour, resolveTimeZone } from "@/lib/time-zone";
 
 /** Recipes are matched against items expiring today through this many days out. */
@@ -187,6 +187,16 @@ export async function searchRecipes(
     recipes: await loadRecipes(pageIds, expiringNames),
     total: Number(totals[0]?.value ?? 0),
   };
+}
+
+/** One page of the catalog, shaped as GET /api/recipes returns it. */
+export async function getRecipeResults(
+  userId: string,
+  query: RecipeQuery,
+  expiringNames: string[]
+): Promise<RecipeResultsResponse> {
+  const { recipes, total } = await searchRecipes(userId, query, expiringNames);
+  return { recipes, total, limit: RECIPE_RESULT_LIMIT, offset: query.offset };
 }
 
 export async function getRecipeFacets(userId: string): Promise<RecipeFacets> {

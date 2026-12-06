@@ -12,18 +12,30 @@ type Subscribe = (refresh: () => void) => () => void;
 
 export function useResource<T>(
   load: (signal: AbortSignal) => Promise<T>,
-  { enabled = true, subscribe }: { enabled?: boolean; subscribe?: Subscribe } = {}
+  {
+    enabled = true,
+    subscribe,
+    initialData,
+  }: {
+    enabled?: boolean;
+    subscribe?: Subscribe;
+    /** Data the server already loaded; it stands in for the first request. */
+    initialData?: T;
+  } = {}
 ) {
-  const [state, setState] = useState<ResourceState<T>>({
-    data: undefined, loading: enabled, error: null,
-  });
+  const [state, setState] = useState<ResourceState<T>>(() => ({
+    data: initialData,
+    loading: enabled && initialData === undefined,
+    error: null,
+  }));
+  const [seeded] = useState(() => initialData !== undefined);
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((value) => value + 1), []);
 
   useEffect(() => subscribe?.(refresh), [subscribe, refresh]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || (seeded && revision === 0)) return;
     const controller = new AbortController();
     setState((current) => ({ ...current, loading: true, error: null }));
     load(controller.signal).then(
@@ -39,7 +51,7 @@ export function useResource<T>(
       }
     );
     return () => controller.abort();
-  }, [load, enabled, revision]);
+  }, [load, enabled, seeded, revision]);
 
   return { ...state, refresh };
 }

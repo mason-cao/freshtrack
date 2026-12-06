@@ -37,3 +37,10 @@ export interface RecipeResultsResponse {
   limit: number;
   offset: number;
 }
+
+/** Everything the Recipes page shows when it opens. */
+export interface RecipeCatalogData {
+  suggestions: Recipe[];
+  facets: RecipeFacets;
+  results: RecipeResultsResponse;
+}

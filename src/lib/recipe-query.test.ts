@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRecipeQuery, totalTimeMinutes } from "./recipe-query";
+import { DEFAULT_RECIPE_FILTERS, parseRecipeQuery, recipeQueryParams, totalTimeMinutes } from "./recipe-query";
 
 function query(search: string): URLSearchParams {
   return new URLSearchParams(search);
@@ -44,5 +44,19 @@ describe("totalTimeMinutes", () => {
     expect(totalTimeMinutes({ prepTimeMinutes: 20, cookTimeMinutes: 90 })).toBe(110);
     expect(totalTimeMinutes({ prepTimeMinutes: null, cookTimeMinutes: 15 })).toBe(15);
     expect(totalTimeMinutes({ prepTimeMinutes: null, cookTimeMinutes: null })).toBeNull();
+  });
+});
+
+describe("recipeQueryParams", () => {
+  it("sends only the sort for the opening query", () => {
+    expect(recipeQueryParams(DEFAULT_RECIPE_FILTERS, 0).toString()).toBe("sort=relevance");
+  });
+
+  it("includes the filters that are set and a non-zero offset", () => {
+    const params = recipeQueryParams({ search: "soup", cuisine: "Thai", category: null, sort: "name" }, 48);
+    expect(params.toString()).toBe("search=soup&cuisine=Thai&sort=name&offset=48");
+    expect(parseRecipeQuery(params)).toEqual({
+      search: "soup", cuisine: "Thai", category: null, sort: "name", offset: 48,
+    });
   });
 });

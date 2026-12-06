@@ -1,7 +1,32 @@
 import { db } from "@/db";
 import { categories, items, users, wasteLog } from "@/db/schema";
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 import { MAX_ITEMS_PER_USER, type ItemAction, type ItemInput } from "@/lib/item-validation";
+import type { PantryItem } from "@/lib/pantry";
+
+/** The user's active pantry, soonest to expire first. */
+export async function listActiveItems(userId: string): Promise<PantryItem[]> {
+  return db
+    .select({
+      id: items.id,
+      name: items.name,
+      categoryId: items.categoryId,
+      categoryName: categories.name,
+      categoryIcon: categories.icon,
+      quantity: items.quantity,
+      unit: items.unit,
+      purchaseDate: items.purchaseDate,
+      expirationDate: items.expirationDate,
+      status: items.status,
+      costEstimate: items.costEstimate,
+      notes: items.notes,
+      createdAt: items.createdAt,
+    })
+    .from(items)
+    .leftJoin(categories, eq(items.categoryId, categories.id))
+    .where(and(eq(items.status, "active"), eq(items.userId, userId)))
+    .orderBy(asc(items.expirationDate), asc(items.id));
+}
 
 export async function categoryExists(categoryId: number): Promise<boolean> {
   const [row] = await db

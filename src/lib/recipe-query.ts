@@ -1,4 +1,5 @@
 // Parsing for the recipe catalog's query string.
+import type { RecipeFilters } from "./recipes";
 
 export interface RecipeQuery {
   search: string | null;
@@ -15,6 +16,25 @@ function cleanText(value: string | null): string | null {
   if (!value) return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed.slice(0, MAX_TEXT_LENGTH) : null;
+}
+
+/** What the Recipes page opens with: no filters, best matches first. */
+export const DEFAULT_RECIPE_FILTERS: RecipeFilters = {
+  search: "",
+  cuisine: null,
+  category: null,
+  sort: "relevance",
+};
+
+/** The query string the Recipes page sends for these filters and offset. */
+export function recipeQueryParams(filters: RecipeFilters, offset: number): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filters.search) params.set("search", filters.search);
+  if (filters.cuisine) params.set("cuisine", filters.cuisine);
+  if (filters.category) params.set("category", filters.category);
+  params.set("sort", filters.sort);
+  if (offset > 0) params.set("offset", String(offset));
+  return params;
 }
 
 export function parseRecipeQuery(params: URLSearchParams): RecipeQuery {
