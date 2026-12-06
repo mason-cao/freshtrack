@@ -30,7 +30,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
-    "framer-motion": "^12.42.2",
+    "framer-motion": "^15.0.1",
     "lucide-react": "^1.88.0",
     "next": "^16.5.0",
     "next-auth": "^5.0.0-beta.32",
