@@ -12,7 +12,7 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
 });
 
-const defaultTitle = "FreshTrack. Stop throwing out groceries. Save money. Waste less food.";
+const defaultTitle = "FreshTrack: pantry, fridge and freezer tracker";
 const defaultDescription =
   "FreshTrack is a free pantry tracker that shows what's about to go bad, suggests recipes to use it up, and tells you how much you've saved. Built for busy households.";
 

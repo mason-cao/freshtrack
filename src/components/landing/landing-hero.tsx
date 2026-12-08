@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Leaf } from "lucide-react";
 import { SignInLink } from "@/components/shared/sign-in-link";
 import { getHeroImage } from "@/lib/food-images";
 import { HeroBadge } from "./hero-badge";
@@ -35,23 +34,15 @@ export function LandingHero() {
       <div className="relative mx-auto max-w-6xl px-4 pt-28 pb-20 sm:px-6 sm:pt-32 sm:pb-24 lg:px-8 lg:pt-36 lg:pb-32">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div className="max-w-2xl">
-            <motion.p
-              {...stagger(0)}
-              className="inline-flex items-center gap-2 rounded-full bg-warm-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-warm-white backdrop-blur-sm ring-1 ring-warm-white/20"
-            >
-              <Leaf className="h-3.5 w-3.5" />
-              A kitchen ledger
-            </motion.p>
-
             <motion.h1
-              {...stagger(1)}
-              className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight text-warm-white sm:text-5xl lg:text-6xl"
+              {...stagger(0)}
+              className="text-4xl font-bold leading-[1.05] tracking-tight text-warm-white sm:text-5xl lg:text-6xl"
             >
               Stop throwing out groceries.
             </motion.h1>
 
             <motion.p
-              {...stagger(2)}
+              {...stagger(1)}
               className="mt-5 max-w-xl text-base leading-relaxed text-warm-white sm:text-lg"
             >
               FreshTrack is a free pantry tracker that shows what&apos;s about to expire,
@@ -60,7 +51,7 @@ export function LandingHero() {
             </motion.p>
 
             <motion.div
-              {...stagger(3)}
+              {...stagger(2)}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <SignInLink className="px-5" />
@@ -71,24 +62,6 @@ export function LandingHero() {
                 See how it works
               </a>
             </motion.div>
-
-            <motion.ul
-              {...stagger(4)}
-              className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-warm-white"
-            >
-              <li className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-warm-white/70" aria-hidden />
-                Free to use
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-warm-white/70" aria-hidden />
-                No app store
-              </li>
-              <li className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-warm-white/70" aria-hidden />
-                Your data stays in your account
-              </li>
-            </motion.ul>
           </div>
 
           <motion.div

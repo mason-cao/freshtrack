@@ -58,7 +58,7 @@ const structuredData = [
 export const metadata: Metadata = {
   // Absolute: the title already leads with the brand, so skip the root template.
   title: {
-    absolute: "FreshTrack. Stop throwing out groceries. Save money. Waste less food.",
+    absolute: "FreshTrack: pantry, fridge and freezer tracker",
   },
   description:
     "A free pantry tracker that shows what’s about to expire, suggests recipes to use it up, and tells you how much you’ve saved. Built for busy households.",
