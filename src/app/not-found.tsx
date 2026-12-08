@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, Leaf } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { LogoMark } from "@/components/brand/logo";
 
 export default function NotFound() {
   return (
@@ -8,9 +9,7 @@ export default function NotFound() {
       className="flex min-h-screen items-center justify-center bg-cream px-4 py-12"
     >
       <div className="w-full max-w-md rounded-2xl border border-warm-100 bg-warm-white p-7 text-center shadow-warm">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-sage-50 text-sage-700">
-          <Leaf className="h-6 w-6" aria-hidden="true" />
-        </div>
+        <LogoMark className="mx-auto h-12 w-12" />
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.16em] text-sage-700">
           404 · Not found
         </p>

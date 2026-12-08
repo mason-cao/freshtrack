@@ -10,12 +10,12 @@ import {
   UtensilsCrossed,
   ChefHat,
   BarChart3,
-  Leaf,
   LogOut,
   Eraser,
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { LogoMark, Wordmark } from "@/components/brand/logo";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Fab } from "./fab";
 import { FooterLegal } from "./footer-legal";
@@ -80,17 +80,9 @@ export function AppShell({
         className="fixed left-0 top-0 z-40 hidden h-full w-[72px] xl:w-[220px] flex-col items-center xl:items-stretch border-r border-warm-100 bg-warm-white py-6 md:flex transition-[width] duration-300 ease-out"
         aria-label="Primary"
       >
-        <Link href="/app" className="mb-8 group flex items-center justify-center xl:justify-start xl:px-5 xl:gap-3">
-          <motion.div
-            whileHover={{ scale: 1.1, rotate: 12 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 400, damping: 17 }}
-          >
-            <Leaf className="h-7 w-7 text-sage-500" />
-          </motion.div>
-          <span className="hidden xl:inline text-lg font-bold text-stone-900 tracking-tight">
-            FreshTrack
-          </span>
+        <Link href="/app" className="mb-8 flex items-center justify-center xl:justify-start xl:px-5">
+          <LogoMark label="FreshTrack" className="h-9 w-9 xl:hidden" />
+          <Wordmark className="hidden h-[19px] w-auto text-stone-900 xl:block" />
         </Link>
 
         <nav className="flex flex-1 flex-col items-center xl:items-stretch gap-2 xl:gap-1 xl:px-3">

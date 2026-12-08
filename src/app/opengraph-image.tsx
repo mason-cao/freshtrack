@@ -1,6 +1,10 @@
 import { ImageResponse } from "next/og";
+import paths from "@/components/brand/logo-paths.json";
 
-export const alt = "FreshTrack. Stop throwing out groceries. Save money. Waste less food.";
+const { wordmark } = paths;
+const WORDMARK_HEIGHT = 46;
+
+export const alt = "FreshTrack: pantry, fridge and freezer tracker";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -32,32 +36,13 @@ export default function OpenGraphImage() {
           }}
         />
 
-        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          <div
-            style={{
-              width: "72px",
-              height: "72px",
-              borderRadius: "20px",
-              background: "#527a52",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "44px",
-            }}
-          >
-            🌿
-          </div>
-          <div
-            style={{
-              fontSize: "44px",
-              fontWeight: 700,
-              color: "#1c1917",
-              letterSpacing: "-0.02em",
-            }}
-          >
-            FreshTrack
-          </div>
-        </div>
+        <svg
+          width={Math.round((WORDMARK_HEIGHT * wordmark.width) / wordmark.height)}
+          height={WORDMARK_HEIGHT}
+          viewBox={`0 0 ${wordmark.width} ${wordmark.height}`}
+        >
+          <path d={wordmark.d} fill="#1c1917" />
+        </svg>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "28px" }}>
           <div

@@ -1,9 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">FreshTrack icon</title>
-  <desc id="desc">A sage square with a cream FreshTrack monogram.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">FreshTrack</title>
   <rect width="512" height="512" rx="112" fill="#527a52"/>
-  <circle cx="256" cy="256" r="164" fill="#faf8f5" opacity="0.13"/>
-  <path fill="#faf8f5" d="M144 145h138v45h-84v59h75v43h-75v98h-54V145Zm188 45h-70v-45h194v45h-70v200h-54V190Z"/>
-  <path fill="#dce6dc" d="M330 108c45 6 73 31 84 75-43-7-69-30-84-75Z"/>
-  <path fill="#faf8f5" fill-opacity=".72" d="M344 123c23 9 40 23 51 43-22-8-38-22-51-43Z"/>
+  <path fill="#fffdf7" transform="translate(167.5 106) scale(0.375)" d="M89 292Q89 247 100 196.5Q111 146 136.5 101.5Q162 57 205.5 28.5Q249 0 315 0Q395 0 433.5 30.5Q472 61 472 106Q472 132 462 156Q459 163 453.5 168Q448 173 437 175Q419 179 394.5 184.5Q370 190 350.5 194Q331 198 328 198Q322 198 322 189Q322 184 325 178Q344 140 344 112Q344 84 329.5 69.5Q315 55 297 55Q273 55 255 77Q236 99 229.5 138Q223 177 223 234V300H357Q372 300 372 315V358Q372 373 357 373H223V645Q223 685 241.5 712.5Q260 740 297 740Q312 740 312 755V785Q312 800 297 800H15Q0 800 0 785V755Q0 740 15 740Q52 740 70 712.5Q88 685 88 645V474Q88 447 85 420.5Q82 394 66.5 377Q51 360 15 360Q0 360 0 345V315Q0 300 15 300H89Z"/>
 </svg>

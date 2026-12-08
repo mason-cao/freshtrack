@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { BarChart3, Clock3, Leaf, ShieldCheck, UtensilsCrossed } from "lucide-react";
 import { getFoodImage } from "@/lib/food-images";
+import { LogoMark, Wordmark } from "@/components/brand/logo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -40,10 +41,10 @@ export default async function LoginPage() {
           </div>
 
           <div className="p-5 sm:p-6">
-            <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-              FreshTrack
+            <h1 className="text-stone-900">
+              <Wordmark className="h-6 w-auto sm:h-7" />
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-stone-600 sm:text-base">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-stone-600 sm:text-base">
               See what needs attention, use it while it is still good, and keep a calmer record of what gets saved.
             </p>
 
@@ -87,9 +88,7 @@ export default async function LoginPage() {
 
         <section className="rounded-2xl border border-warm-100 bg-warm-white p-6 shadow-warm sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-sage-50 p-3 text-sage-600">
-              <Leaf className="h-6 w-6" />
-            </div>
+            <LogoMark className="h-12 w-12 shrink-0" />
             <div>
               <h2 className="text-xl font-bold text-stone-900">Sign in to FreshTrack</h2>
               <p className="text-sm text-stone-500">

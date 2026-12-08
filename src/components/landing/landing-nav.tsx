@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { Leaf, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Wordmark } from "@/components/brand/logo";
 
 export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
-  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     function handleScroll() {
@@ -27,18 +26,8 @@ export function LandingNav() {
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 rounded-lg px-1 py-1 text-stone-900"
-        >
-          <motion.span
-            whileHover={reduceMotion ? undefined : { rotate: 12, scale: 1.08 }}
-            transition={{ type: "spring", stiffness: 400, damping: 18 }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sage-500 text-warm-white shadow-warm-sm"
-          >
-            <Leaf className="h-4 w-4" />
-          </motion.span>
-          <span className="text-base font-bold tracking-tight">FreshTrack</span>
+        <Link href="/" className="inline-flex items-center rounded-lg px-1 py-2 text-stone-900">
+          <Wordmark className="h-[18px] w-auto" />
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-stone-600 md:flex">
