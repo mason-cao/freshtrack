@@ -47,7 +47,7 @@ export function LandingHero() {
             >
               FreshTrack is a free pantry tracker that shows what&apos;s about to expire,
               suggests recipes to use it up, and tracks the estimated value you&apos;ve saved.
-              Built for busy households, not factory inventory.
+              Built for busy households.
             </motion.p>
 
             <motion.div

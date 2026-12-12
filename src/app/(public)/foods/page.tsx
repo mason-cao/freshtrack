@@ -19,12 +19,12 @@ const categoryOrder: FoodCategory[] = [
 ];
 
 const categoryBlurbs: Record<FoodCategory, string> = {
-  produce: "Fresh produce wilts the fastest. The right paper towel, the right drawer, and the right neighbors can double shelf life.",
-  dairy: "Dairy is more durable than the sell-by date suggests, but only if the temperature stays cold and stable.",
+  produce: "Fresh produce wilts the fastest. A paper towel, the right drawer, and distance from fruit that gives off ethylene can double shelf life.",
+  dairy: "Dairy often outlasts the sell-by date, but only if it stays cold.",
   meat: "Raw poultry has the shortest fridge window of common proteins. The food safety rules are mostly about timing and handling.",
-  seafood: "Fresh fish has a tight window. Time and temperature matter more than appearance, and the freezer is the right answer when you cannot cook it promptly.",
-  bakery: "Bread storage is counterintuitive. The fridge actually accelerates staling, and visible mold means the whole loaf goes.",
-  grains: "Cooked grains carry food safety considerations most people miss. Cool fast, refrigerate fast, reheat hot.",
+  seafood: "Fresh fish has a tight window. Time and temperature matter more than appearance, so freeze it if you cannot cook it promptly.",
+  bakery: "The fridge makes bread go stale faster. If you see mold, throw out the whole loaf.",
+  grains: "Cooked grains can make you sick if they sit out. Cool and refrigerate them quickly, then reheat until steaming.",
 };
 
 function groupByCategory(items: FoodPageData[]) {
@@ -104,13 +104,12 @@ export default function FoodsIndexPage() {
                   Shelf life and storage guides
                 </p>
                 <h1 className="mt-3 text-3xl font-bold leading-[1.1] tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
-                  How long does food last? Honest answers, by item.
+                  How long does food last?
                 </h1>
                 <p className="mt-5 text-base leading-relaxed text-stone-600 sm:text-lg">
-                  Concrete shelf life numbers, storage tips that actually work,
-                  and how to tell when an item has crossed the line. Sourced
-                  from USDA FoodKeeper, USDA FSIS, and academic postharvest
-                  research.
+                  Shelf life, storage tips, and spoilage signs for common foods.
+                  Sourced from USDA FoodKeeper, USDA FSIS, and academic
+                  postharvest research.
                 </p>
               </div>
 
@@ -203,9 +202,9 @@ export default function FoodsIndexPage() {
           })}
         </div>
 
-        <GuideCta eyebrow="The whole pitch" title="Track these foods in your actual kitchen.">
-          FreshTrack surfaces items before they expire, suggests recipes that use what is about
-          to go off, and tracks money saved over time. Free to use.
+        <GuideCta eyebrow="Free pantry tracker" title="Track these foods in your own kitchen.">
+          FreshTrack reminds you before food expires, suggests recipes that use it, and tracks
+          money saved over time.
         </GuideCta>
       </main>
 

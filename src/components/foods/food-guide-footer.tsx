@@ -5,9 +5,8 @@ export function FoodGuideFooter({ food }: { food: FoodPageData }) {
   return (
     <>
       <GuideCta eyebrow="A kitchen ledger" title={`Stop wasting ${food.displayName.toLowerCase()}.`}>
-        FreshTrack is a free pantry tracker that surfaces items before they expire, ranks recipes
-        by what you already have, and tracks money saved over time. Built for busy households,
-        not factory inventory.
+        FreshTrack is a free pantry tracker that reminds you before food expires, ranks recipes
+        by what you already have, and tracks money saved over time.
       </GuideCta>
 
       {food.sources.length > 0 && (

@@ -14,23 +14,23 @@ export const faqs: FaqItem[] = [
   },
   {
     q: "How is this different from a notes app or a spreadsheet?",
-    a: "Two things. Every item has a freshness date that the app surfaces actively, and it ranks recipes by what you already have expiring. A notes list will not nudge you to use the spinach before it goes off, and a spreadsheet will not suggest dinner.",
+    a: "Every item has a freshness date, so the app can show you what is about to expire and email you a reminder. It also ranks recipes by what you already have expiring, which a list or a spreadsheet will not do.",
   },
   {
     q: "Can I scan barcodes to add groceries?",
-    a: "Yes. Point your phone camera at a product barcode and FreshTrack prefills the name, category, and a suggested freshness date from the open Open Food Facts database, so you can add an item in a couple of taps instead of typing. It works across browsers, and you can always enter the barcode number by hand or skip scanning and add the details yourself.",
+    a: "Yes. Point your phone camera at a product barcode and FreshTrack looks it up in the Open Food Facts database, fills in the name and category, and suggests a freshness date. It works across browsers. You can also type the barcode number, or skip scanning and add the details yourself.",
   },
   {
     q: "How do I find a recipe for what I already have?",
-    a: "Open Recipe Dive. It lets you search a full recipe catalog and filter by cuisine, category, or cook time, and it ranks every recipe by how many of your soon-to-expire ingredients it uses. The meals that clear your fridge rise to the top, so you cook around what you already bought instead of shopping for something new.",
+    a: "Open Recipe Dive. You can search the full recipe catalog and filter by cuisine, category, or cook time. Recipes that use the most of your soon-to-expire ingredients come first.",
   },
   {
     q: "What if I forget to mark items as used or wasted?",
-    a: "Nothing breaks. The dashboard still shows what is approaching its date. If you backfill once a week (taking out the trash, doing groceries) the numbers stay honest. There is no shame meter; the goal is feedback, not pressure.",
+    a: "Nothing breaks. The dashboard still shows what is close to its date. Catching up once a week, say when you take out the trash, is enough to keep the numbers accurate.",
   },
   {
     q: "Can my whole family share one account?",
-    a: "Right now, FreshTrack is scoped to one Google account per pantry. Most families pick one person to be the keeper, usually whoever does the groceries. Shared multi-user pantries are on the roadmap.",
+    a: "Not yet. Each pantry belongs to one Google account, so for now it is easiest if whoever does the groceries keeps the list. Shared pantries are planned.",
   },
   {
     q: "Is my data shared, sold, or used to train anything?",

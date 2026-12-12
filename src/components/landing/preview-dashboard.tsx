@@ -119,7 +119,7 @@ export function PreviewDashboard() {
             {allUsed
               ? "Pantry caught up. Resetting..."
               : remaining.length === ITEMS.length
-                ? "Three items want your attention"
+                ? "Three items to use soon"
                 : `${remaining.length} item${remaining.length === 1 ? "" : "s"} left to use`}
           </p>
         </div>
@@ -209,8 +209,8 @@ export function PreviewDashboard() {
       <p className="mt-4 flex items-center justify-between gap-3 text-xs text-stone-500">
         <span>
           {hasInteracted
-            ? "Each tap is what marking an item used feels like."
-            : "Tap an item — this works."}
+            ? "Marking an item used works the same way in the app."
+            : "Tap an item to try it."}
         </span>
         <span className="hidden text-stone-400 sm:inline">Live demo</span>
       </p>

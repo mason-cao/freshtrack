@@ -26,8 +26,7 @@ export function FoodGuideRecipes({ food }: { food: FoodPageData }) {
               Recipes that use {lowerName}.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">
-              Real recipes from FreshTrack&apos;s starter set, all built
-              around what is already in your kitchen.
+              These come from FreshTrack&apos;s starter recipes.
             </p>
           </div>
         </Reveal>

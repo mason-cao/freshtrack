@@ -19,7 +19,7 @@ const states = [
     iconBg: "bg-sage-50 text-sage-700",
     eyebrow: "Used tonight",
     title: "Yogurt, spinach, salmon",
-    detail: "$24 added to this month’s savings.",
+    detail: "$24 added to this month's savings.",
   },
   {
     id: "save",
@@ -27,7 +27,7 @@ const states = [
     iconBg: "bg-sage-500 text-warm-white",
     eyebrow: "Saved this month",
     title: "$142, waste rate down 63%",
-    detail: "Quietly compounding, week by week.",
+    detail: "Compared with last month.",
   },
 ];
 

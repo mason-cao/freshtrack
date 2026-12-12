@@ -9,7 +9,7 @@ export function FooterLegal({ className }: { className?: string }) {
         className
       )}
     >
-      <p>FreshTrack keeps pantry tracking practical and account-based.</p>
+      <p>FreshTrack is a free pantry tracker.</p>
       <nav className="flex items-center gap-4" aria-label="Legal">
         <Link href="/privacy" className="font-medium text-sage-700 hover:text-sage-800">
           Privacy

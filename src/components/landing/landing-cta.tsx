@@ -13,7 +13,7 @@ const promises = [
     body: "Add it to your home screen from any browser. Works on phone and desktop.",
   },
   {
-    title: "Your kitchen, your data",
+    title: "Your data isn't sold",
     body: "Your pantry and waste history are scoped to your Google account and are not sold or used for advertising.",
   },
 ];
@@ -35,14 +35,14 @@ export function LandingCta() {
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 rounded-full bg-warm-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-warm-white ring-1 ring-warm-white/20">
               <Leaf className="h-3.5 w-3.5" />
-              The whole pitch
+              Pricing
             </p>
             <h2 className="mt-5 text-3xl font-bold leading-tight tracking-tight text-warm-white sm:text-4xl lg:text-5xl">
               Free to use. No paywall, no ads.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-warm-white sm:text-lg">
-              FreshTrack is one person&apos;s project, kept free on purpose. Sign in,
-              start tracking, see what changes. That&apos;s the whole pitch.
+              FreshTrack is one person&apos;s project. Sign in with Google and add a few
+              items to get started.
             </p>
           </div>
         </Reveal>

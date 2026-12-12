@@ -13,7 +13,7 @@ export function RelatedFoodGuides({ food }: { food: FoodPageData }) {
           <div className="max-w-2xl">
             <p className="eyebrow text-sage-700">Related foods</p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl lg:text-4xl">
-              Foods that go bad on the same shelf.
+              More storage guides.
             </h2>
           </div>
         </Reveal>

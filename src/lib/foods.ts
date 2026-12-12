@@ -56,9 +56,9 @@ export const foods: FoodPageData[] = [
     displayName: "Avocado",
     pluralDisplayName: "Avocados",
     category: "produce",
-    h1: "How long does avocado last? And how to keep it fresh longer.",
+    h1: "How long does avocado last, and how do you keep it fresh longer?",
     intro:
-      "Avocados ripen on the counter and slow down in the fridge. Knowing when to move them, and how to store the cut half, is the difference between a perfect avocado toast and a sad brown lump.",
+      "Avocados ripen on the counter and slow down in the fridge. Move them once they are ripe, and store a cut half airtight so it browns more slowly.",
     metaDescription:
       "How long avocados last on the counter, in the fridge, and frozen. Storage tips, spoilage signs, recipes, and FAQs from a free pantry tracker for busy households.",
     imageKey: "avocado",
@@ -149,9 +149,9 @@ export const foods: FoodPageData[] = [
     slug: "spinach",
     displayName: "Spinach",
     category: "produce",
-    h1: "How long does spinach last, and how to keep it from going slimy.",
+    h1: "How long does spinach last, and how do you keep it from going slimy?",
     intro:
-      "Spinach is one of the fastest produce items to wilt and slime. The good news: a single paper towel and a high-humidity drawer can double how long it stays usable.",
+      "Spinach is one of the fastest produce items to wilt and slime. A paper towel and a high-humidity drawer can keep it usable for several more days.",
     metaDescription:
       "How long spinach lasts in the fridge and freezer, how to store it without going slimy, signs of spoilage, recipes, and FAQs.",
     imageKey: "spinach",
@@ -239,9 +239,9 @@ export const foods: FoodPageData[] = [
     displayName: "Banana",
     pluralDisplayName: "Bananas",
     category: "produce",
-    h1: "How long do bananas last? And how to slow them down or ripen them faster.",
+    h1: "How long do bananas last, and how do you slow down or speed up ripening?",
     intro:
-      "Bananas ripen on a curve. Knowing how to speed up green ones, slow down ripe ones, and freeze the rest is the difference between a daily fruit and a weekly tax on your kitchen.",
+      "Bananas ripen quickly on the counter. You can speed up green ones with a paper bag, slow down ripe ones in the fridge, and freeze the rest.",
     metaDescription:
       "How long bananas last on the counter, in the fridge, and frozen. Plus how to ripen them quickly, slow them down, and use up overripe bananas.",
     imageKey: "banana",
@@ -327,7 +327,7 @@ export const foods: FoodPageData[] = [
     slug: "broccoli",
     displayName: "Broccoli",
     category: "produce",
-    h1: "How long does broccoli last? And how to keep the florets from yellowing.",
+    h1: "How long does broccoli last, and how do you keep the florets from yellowing?",
     intro:
       "Broccoli wants cold and a little airflow. Stored right, fresh heads last close to a week. Stored wrong, the florets yellow and the stem turns sour within three days.",
     metaDescription:
@@ -415,9 +415,9 @@ export const foods: FoodPageData[] = [
     slug: "lettuce",
     displayName: "Lettuce",
     category: "produce",
-    h1: "How long does lettuce last? And how to keep it from wilting on day three.",
+    h1: "How long does lettuce last, and how do you keep it from wilting?",
     intro:
-      "Lettuce hates moisture, ethylene, and warm fridges. Get those three things right and a head of romaine lasts close to two weeks. Get them wrong and bagged greens slime out in 48 hours.",
+      "Lettuce hates moisture, ethylene, and warm fridges. Avoid all three and a head of romaine lasts close to two weeks. Otherwise, bagged greens can go slimy in 48 hours.",
     metaDescription:
       "How long different types of lettuce last in the fridge, the paper-towel trick that doubles shelf life, signs it has gone bad, and how to revive wilted leaves.",
     imageKey: "lettuce",
@@ -466,7 +466,7 @@ export const foods: FoodPageData[] = [
     faqs: [
       {
         q: "Can you freeze lettuce?",
-        a: "Not really. The high water content turns the leaves to mush on thaw. Lettuce is one of the few foods that simply does not store frozen in a useful way.",
+        a: "Not really. The high water content turns the leaves to mush on thaw. Lettuce is one of the few foods not worth freezing.",
       },
       {
         q: "Can you revive wilted lettuce?",
@@ -499,11 +499,11 @@ export const foods: FoodPageData[] = [
     displayName: "Tomato",
     pluralDisplayName: "Tomatoes",
     category: "produce",
-    h1: "How long do tomatoes last? And should you keep them on the counter or in the fridge?",
+    h1: "How long do tomatoes last, and should you keep them on the counter or in the fridge?",
     intro:
       "The counter-vs-fridge debate has a clear answer if you separate ripening from storing. Underripe tomatoes belong on the counter. Fully ripe ones you cannot eat today belong in the fridge.",
     metaDescription:
-      "How long tomatoes last at room temperature, in the fridge, and frozen. The honest answer to the counter-vs-fridge debate, plus storage tips and use-it-up recipes.",
+      "How long tomatoes last at room temperature, in the fridge, and frozen. When to use the counter and when to use the fridge, plus storage tips and use-it-up recipes.",
     imageKey: "tomato",
     imageAlt: "Ripe tomatoes on the vine",
     quickStats: {
@@ -588,7 +588,7 @@ export const foods: FoodPageData[] = [
     displayName: "Strawberry",
     pluralDisplayName: "Strawberries",
     category: "produce",
-    h1: "How long do strawberries last? And how to stop them from molding overnight.",
+    h1: "How long do strawberries last, and how do you keep them from molding?",
     intro:
       "Strawberries are highly perishable. Keeping them cold, dry, and protected from bruising gives them the best chance of lasting through the week.",
     metaDescription:
@@ -665,7 +665,7 @@ export const foods: FoodPageData[] = [
     slug: "salmon",
     displayName: "Salmon",
     category: "seafood",
-    h1: "How long does salmon last? And how to tell the difference between fresh and fading.",
+    h1: "How long does salmon last, and how can you tell if it has gone bad?",
     intro:
       "Raw salmon has a short refrigerated window. Timing, temperature, and proper cooking matter for safety; odor and appearance can reveal spoilage but cannot prove that fish is pathogen-free.",
     metaDescription:
@@ -755,9 +755,9 @@ export const foods: FoodPageData[] = [
     displayName: "Chicken breast",
     pluralDisplayName: "Chicken breasts",
     category: "meat",
-    h1: "How long does chicken breast last? And the food safety rules that actually matter.",
+    h1: "How long does chicken breast last, and how do you store it safely?",
     intro:
-      "Raw chicken has the shortest fridge window of common proteins. The difference between safe and risky is mostly about temperature, timing, and how you handle the package.",
+      "Raw chicken has the shortest fridge window of common proteins. Keeping it safe mostly comes down to temperature, timing, and how you handle the package.",
     metaDescription:
       "Food safety guidelines for raw and cooked chicken breast: fridge and freezer storage times, thawing rules, spoilage signs, and use-it-up recipes.",
     imageKey: "chicken breast",
@@ -845,7 +845,7 @@ export const foods: FoodPageData[] = [
     displayName: "Egg",
     pluralDisplayName: "Eggs",
     category: "dairy",
-    h1: "How long do eggs last? And what the float test can actually tell you.",
+    h1: "How long do eggs last, and what does the float test tell you?",
     intro:
       "Properly refrigerated eggs can last three to five weeks from purchase. A float test reflects the size of the egg's air cell and therefore age or quality; USDA says a floating egg may still be safe.",
     metaDescription:
@@ -933,7 +933,7 @@ export const foods: FoodPageData[] = [
     slug: "milk",
     displayName: "Milk",
     category: "dairy",
-    h1: "How long does milk last? And why the fridge door is the worst place to store it.",
+    h1: "How long does milk last, and why is the fridge door the worst place to store it?",
     intro:
       "Milk is more durable than its sell-by date suggests, but only if you store it cold and stable. The fridge door is the most common reason milk turns early.",
     metaDescription:
@@ -1021,9 +1021,9 @@ export const foods: FoodPageData[] = [
     slug: "greek-yogurt",
     displayName: "Greek yogurt",
     category: "dairy",
-    h1: "How long does Greek yogurt last? And why the watery liquid on top is a good sign.",
+    h1: "How long does Greek yogurt last, and what is the watery liquid on top?",
     intro:
-      "Yogurt is one of the longer-lasting dairy products in your fridge. The watery layer that gathers on top is not spoilage. It is whey, and it means your yogurt is doing exactly what it should.",
+      "Yogurt is one of the longer-lasting dairy products in your fridge. The watery layer that gathers on top is whey, which separates naturally. It is not a sign of spoilage.",
     metaDescription:
       "How long Greek yogurt lasts before and after opening, why the watery whey on top is normal, freezer tips, and how to tell when it has actually gone bad.",
     imageKey: "yogurt",
@@ -1104,7 +1104,7 @@ export const foods: FoodPageData[] = [
     slug: "cheese",
     displayName: "Cheese",
     category: "dairy",
-    h1: "How long does cheese last? And when mold means cut around it versus toss it.",
+    h1: "How long does cheese last, and when can you cut around mold?",
     intro:
       "Cheese is one of the longest-keeping dairy products if stored right, but mold rules vary dramatically between hard and soft varieties. The wrong call can mean food poisoning or a wasted block of cheddar.",
     metaDescription:
@@ -1192,9 +1192,9 @@ export const foods: FoodPageData[] = [
     slug: "bread",
     displayName: "Bread",
     category: "bakery",
-    h1: "How long does bread last? And why the fridge makes it go stale faster.",
+    h1: "How long does bread last, and why does the fridge make it go stale faster?",
     intro:
-      "Bread storage is mostly counterintuitive. The fridge actually accelerates staling. The freezer is the right answer for anything longer than a few days, and visible mold means the whole loaf goes.",
+      "The fridge makes bread go stale faster. Freeze anything you will not eat within a few days, and throw out the whole loaf if you see mold.",
     metaDescription:
       "How long bread lasts on the counter, in the fridge, and in the freezer. Why the fridge is the wrong storage choice, the right way to revive stale bread, and when mold means discard the whole loaf.",
     imageKey: "bread",
@@ -1232,7 +1232,7 @@ export const foods: FoodPageData[] = [
       },
     ],
     storageTips: [
-      "Store bread at room temperature for the first few days. The fridge is a trap: cold temperatures speed up the retrogradation of starches, which is the chemistry behind staling.",
+      "Store bread at room temperature for the first few days. Skip the fridge, because cold speeds up starch retrogradation, the process that makes bread stale.",
       "For crusty artisan loaves, use a paper bag or bread box to keep the crust crisp. Plastic softens the crust and the bread loses its appeal.",
       "For soft sandwich bread, the original plastic bag or a sealed bread box works. The trade-off is faster mold growth in warm or humid kitchens.",
       "For anything you will not eat within two to three days, freeze. Slice the loaf first if possible, then wrap tightly in plastic and a layer of foil or place in a freezer bag with air pressed out.",
@@ -1280,9 +1280,9 @@ export const foods: FoodPageData[] = [
     slug: "cooked-rice",
     displayName: "Cooked rice",
     category: "grains",
-    h1: "How long does cooked rice last? And the food safety reason it deserves more attention.",
+    h1: "How long does cooked rice last, and how do you store it safely?",
     intro:
-      "Leftover rice is not casual food safety. Bacillus cereus, a heat-resistant bacterium common on rice, produces toxins at room temperature that survive reheating. Cool fast, refrigerate fast, reheat hot.",
+      "Leftover rice needs more care than most leftovers. Bacillus cereus, a heat-resistant bacterium common on rice, produces toxins at room temperature that survive reheating. Cool and refrigerate it quickly.",
     metaDescription:
       "How long cooked rice lasts in the fridge and freezer, why the Bacillus cereus risk makes it special, how to cool it quickly, and how to reheat leftovers safely.",
     imageKey: "rice",
@@ -1326,7 +1326,7 @@ export const foods: FoodPageData[] = [
     faqs: [
       {
         q: "Why is leftover rice considered a food safety risk?",
-        a: "Bacillus cereus, a bacterium that survives cooking as spores on raw rice, multiplies and produces toxins when cooked rice sits at room temperature. Those toxins are heat-resistant, meaning reheating does not destroy them. Cool fast, refrigerate fast, and reheat thoroughly is the rule.",
+        a: "Bacillus cereus, a bacterium that survives cooking as spores on raw rice, multiplies and produces toxins when cooked rice sits at room temperature. Those toxins are heat-resistant, meaning reheating does not destroy them. Cool and refrigerate rice quickly, then reheat it thoroughly.",
       },
       {
         q: "Can you eat rice that has been in the fridge for a week?",

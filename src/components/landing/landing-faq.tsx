@@ -27,12 +27,12 @@ export function LandingFaq() {
       <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-28">
         <Reveal>
           <div className="max-w-2xl">
-            <p className="eyebrow text-sage-700">Common questions</p>
+            <p className="eyebrow text-sage-700">FAQ</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
-              What busy families ask first.
+              Common questions
             </h2>
             <p className="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">
-              The honest answers, before you sign in.
+              Cost, privacy, barcode scanning, and sharing a pantry.
             </p>
           </div>
         </Reveal>

@@ -45,7 +45,7 @@ export default async function LoginPage() {
               <Wordmark className="h-6 w-auto sm:h-7" />
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-stone-600 sm:text-base">
-              See what needs attention, use it while it is still good, and keep a calmer record of what gets saved.
+              See what is about to expire, use it while it is still good, and keep a record of what you save.
             </p>
 
             <div className="mt-6 divide-y divide-warm-100 rounded-xl border border-warm-100">
@@ -112,7 +112,7 @@ export default async function LoginPage() {
 
           <div className="mt-6 flex items-start gap-2 rounded-xl bg-sage-50 px-3 py-3 text-sm text-sage-800">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>Sign in once, then add items from your phone or desktop without rebuilding the list.</p>
+            <p>Your pantry is saved to your account, so you see the same list on your phone and desktop.</p>
           </div>
 
           <p className="mt-8 text-xs leading-5 text-stone-500">

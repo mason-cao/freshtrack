@@ -6,8 +6,7 @@ import { Check, ScanLine, Sparkles } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-// Deterministic "barcode" bar widths — looks like a real EAN-13 without
-// re-randomising every render (which would jitter on the loop).
+// Fixed bar widths for the fake barcode. Random ones would change on every render.
 const BAR_WIDTHS = [
   2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 2, 1, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 2,
 ];
@@ -27,8 +26,7 @@ export function PreviewScan() {
   const reduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("scanning");
 
-  // Self-driving state machine: scan for a beat, resolve to the prefill, repeat.
-  // Reduced motion holds on the resolved result with no animation.
+  // Alternates between scanning and found. With reduced motion it stays on found.
   useEffect(() => {
     if (reduceMotion) {
       setPhase("found");
@@ -85,7 +83,7 @@ export function PreviewScan() {
               </div>
               <p className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-white">
                 <ScanLine className="h-4 w-4" />
-                Hold steady — reading the barcode
+                Hold steady, reading the barcode
               </p>
             </motion.div>
           ) : (
@@ -127,7 +125,7 @@ export function PreviewScan() {
                   </span>
                 </div>
                 <p className="mt-3 border-t border-warm-100 pt-2.5 text-xs text-stone-500">
-                  Name, category, and a suggested date — adjust anything, then save.
+                  Name, category, and a suggested date. Change anything, then save.
                 </p>
               </motion.div>
             </motion.div>

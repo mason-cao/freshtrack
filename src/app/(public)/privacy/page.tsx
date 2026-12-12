@@ -13,7 +13,7 @@ const updatedAt = "December 6, 2026";
 const sections = [
   {
     icon: ShieldCheck,
-    title: "What FreshTrack Collects",
+    title: "What FreshTrack collects",
     body: [
       "When you sign in with Google, FreshTrack receives your name, email address, and profile image URL from Google.",
       "FreshTrack also stores the pantry items and used or wasted item history that you add while using the app. The recipe catalog itself is shared product content, not a record you create.",
@@ -23,7 +23,7 @@ const sections = [
   },
   {
     icon: Database,
-    title: "Where Data Is Stored",
+    title: "Where data is stored",
     body: [
       "FreshTrack stores account and pantry data in Railway Postgres. The app runs on Railway.",
       "A nightly GitHub Actions job backs up the database, encrypts the backup, and stores it with GitHub for 30 days.",
@@ -36,7 +36,7 @@ const sections = [
   },
   {
     icon: Trash2,
-    title: "Sharing And Deletion",
+    title: "Sharing and deletion",
     body: [
       "FreshTrack does not sell your data. It does not share your pantry data with advertisers or data brokers.",
       "FreshTrack does not provide product analytics to advertisers or data brokers and does not use those analytics for advertising.",
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600 sm:text-base">
-            FreshTrack keeps account data and pantry data only for running the product. The goal is simple: keep your pantry list tied to your Google sign-in.
+            FreshTrack keeps account data and pantry data only for running the product. Your pantry list is tied to your Google sign-in.
           </p>
         </header>
 

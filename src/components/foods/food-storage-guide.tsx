@@ -16,8 +16,7 @@ export function FoodStorageGuide({ food }: { food: FoodPageData }) {
                 How long does {lowerName} last?
               </h2>
               <p className="mt-4 text-base leading-relaxed text-stone-600 sm:text-lg">
-                Concrete numbers by storage condition. Use the longest viable
-                option you have time for.
+                Typical times, depending on where and how you store it.
               </p>
             </div>
           </Reveal>
@@ -59,7 +58,7 @@ export function FoodStorageGuide({ food }: { food: FoodPageData }) {
             <div className="max-w-2xl">
               <p className="eyebrow text-sage-700">Storage</p>
               <h2 className="mt-3 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl lg:text-4xl">
-                How to store {lowerPlural} for maximum freshness.
+                How to store {lowerPlural}.
               </h2>
             </div>
           </Reveal>

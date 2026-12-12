@@ -85,7 +85,7 @@ function buildStructuredData(food: FoodPageData) {
   const howTo = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: `How to store ${food.displayName.toLowerCase()} for maximum freshness`,
+    name: `How to store ${food.displayName.toLowerCase()}`,
     description: food.intro,
     step: food.storageTips.map((tip, i) => ({
       "@type": "HowToStep",

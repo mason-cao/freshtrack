@@ -16,9 +16,9 @@ const stats: Stat[] = [
   {
     value: 40,
     startValue: 30,
-    prefix: "30–",
+    prefix: "30-",
     suffix: "%",
-    formatted: "30–40%",
+    formatted: "30-40%",
     label: "of the U.S. food supply goes uneaten",
     note: "USDA",
   },
@@ -56,8 +56,8 @@ export function LandingProblem() {
         </Reveal>
         <Reveal delay={0.1}>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg">
-            Mostly produce in the back of the fridge. Mostly things you meant to use.
-            Mostly because nobody can remember what&apos;s actually in the kitchen.
+            Often it&apos;s produce that got pushed to the back of the fridge, or something
+            you meant to cook and forgot you had.
           </p>
         </Reveal>
 

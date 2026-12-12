@@ -29,13 +29,12 @@ export function LandingGuides() {
                 Free guides
               </p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl lg:text-5xl">
-                How long does food actually last?
+                How long does food last?
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
-                {foods.length} shelf-life and storage guides for the foods you
-                actually buy. Concrete numbers, storage tips, and spoilage
-                signs, sourced from USDA FoodKeeper and academic postharvest
-                research.
+                {foods.length} guides to common foods, with shelf life, storage
+                tips, and spoilage signs. Sourced from USDA FoodKeeper and
+                academic postharvest research.
               </p>
             </div>
 

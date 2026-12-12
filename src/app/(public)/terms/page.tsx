@@ -21,7 +21,7 @@ const sections = [
   },
   {
     icon: AlertTriangle,
-    title: "No Warranty",
+    title: "No warranty",
     body: [
       "FreshTrack is provided as is, without warranties of any kind.",
       "Expiration dates, recipe suggestions, and savings estimates are informational. Use your own judgment before eating, cooking, or discarding food.",
@@ -29,7 +29,7 @@ const sections = [
   },
   {
     icon: ShieldCheck,
-    title: "Accounts And Data",
+    title: "Accounts and data",
     body: [
       "FreshTrack uses Google sign-in. Do not use another person's Google account or attempt to access another user's pantry data.",
       "Account and pantry data remain associated with your sign-in unless you request deletion or the service is discontinued. See the Privacy Policy for deletion instructions.",
