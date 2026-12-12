@@ -1,33 +1,30 @@
 # FreshTrack
 
-**Reduce food waste. Save money. Track what matters.**
+FreshTrack is a pantry tracker. It shows what is about to expire, emails you before it does, suggests recipes that use it, and charts how much food you use and waste each month.
 
-FreshTrack is a pantry management dashboard that helps you track food freshness, get alerts before items expire, discover recipes to use expiring ingredients, and visualize waste patterns over time.
+Live app: https://myfreshtrack.app
 
-**Live app:** https://myfreshtrack.app
+## The problem
 
-## The Problem
+USDA estimates that 30-40% of the U.S. food supply goes uneaten. EPA's 2025 estimate puts the annual cost at about $2,913 for a household of four. Some of that is food people bought, forgot about, and found too late. That is the part FreshTrack tries to fix.
 
-USDA estimates that 30–40% of the U.S. food supply goes uneaten. EPA's 2025 estimate puts the annual cost at about $2,913 for a household of four. One preventable cause is simple: food is forgotten until it is no longer usable. FreshTrack focuses on that narrow household feedback loop.
-
-Food loss and waste also account for an estimated 8–10% of global greenhouse-gas emissions. EPA estimates that food waste is responsible for 58% of fugitive methane emissions from U.S. municipal solid-waste landfills. Throwing food away also discards the water, land, and energy used to produce it.
+Food loss and waste also account for an estimated 8-10% of global greenhouse-gas emissions. EPA estimates that food waste is responsible for 58% of fugitive methane emissions from U.S. municipal solid-waste landfills. Throwing food away also discards the water, land, and energy used to produce it.
 
 Sources: [USDA food-waste FAQ](https://www.usda.gov/node/27287), [EPA consumer cost estimate](https://www.epa.gov/land-research/estimating-cost-food-waste-american-consumers), [EPA food-waste basics](https://www.epa.gov/sustainable-management-food/sustainable-management-food-basics), and [EPA landfill methane research](https://www.epa.gov/land-research/quantifying-methane-emissions-landfilled-food-waste).
 
 ## Features
 
-- **Freshness Dashboard** - Overview of active pantry items, urgency metrics, and the next recipe to try
-- **Expiration Alerts** - Prominent warnings for items expiring within 2 days
-- **Reminder Emails** - A morning email (at most one a day) when items expire within 2 days, with a recipe that uses them; on by default, with one-click unsubscribe and a Settings toggle
-- **Pantry Management** - Add, search, filter, sort, and track inventory by quantity, unit, purchase date, expiration date, and estimated cost
-- **Barcode Scanning** - Scan a product barcode to look up supported product details through Open Food Facts (with a UPCitemdb name fallback), then review the category-based freshness suggestion; manual entry remains available
-- **Recipe Suggestions** - "Use It Up" recipes that match ingredients expiring within 5 days
-- **Recipe Dive** - Search and filter a catalog of recipes (imported from TheMealDB), ranked by how many of your expiring ingredients each one uses
-- **Consume/Waste Logging** - Mark items as used or wasted, log outcomes, and undo recent actions
-- **Statistics & Charts** - Monthly consumed-versus-wasted trends, waste rates, and estimated saved-versus-wasted value
-- **Google Sign-In** - Auth.js-powered Google OAuth gate for the application
+- A dashboard with your active items, what is expiring within 2 days, and a recipe to try next
+- A morning reminder email (at most one a day) when items expire within 2 days, with a recipe that uses them. It is on by default, with one-click unsubscribe and a toggle in Settings
+- A pantry list you can search, filter, and sort, with quantity, unit, purchase date, expiration date, and estimated cost for each item
+- Barcode scanning that looks up products in Open Food Facts (with a UPCitemdb name fallback) and suggests a freshness date from the category. You can always enter items by hand
+- "Use It Up" recipe suggestions for ingredients expiring within 5 days
+- Recipe Dive, a searchable catalog imported from TheMealDB and ranked by how many of your expiring ingredients each recipe uses
+- Marking items used or wasted, with undo
+- Monthly charts of food used and wasted, waste rate, and estimated money saved
+- Google sign-in through Auth.js
 
-## Current Scope Notes
+## Current scope
 
 - Google is the only configured sign-in provider.
 - Production runs on Railway with Railway Postgres.
@@ -36,7 +33,7 @@ Sources: [USDA food-waste FAQ](https://www.usda.gov/node/27287), [EPA consumer c
 - Built-in categories and starter recipes are global seed data.
 - PWA assets, a web app manifest, `/privacy`, and `/terms` are present.
 
-## Tech Stack
+## Tech stack
 
 | Layer | Technology |
 |-------|------------|
@@ -53,7 +50,7 @@ Sources: [USDA food-waste FAQ](https://www.usda.gov/node/27287), [EPA consumer c
 | Icons | Lucide React |
 | Error reporting | Sentry (`@sentry/nextjs`), production only |
 
-## Getting Started
+## Getting started
 
 ### Prerequisites
 
@@ -121,9 +118,9 @@ npm run db:import:recipes
 npm run dev
 ```
 
-The app will be available at **http://localhost:3000** and will redirect unauthenticated users to **/login**.
+The app runs at http://localhost:3000. Pages that need an account redirect to `/login`.
 
-### Available Scripts
+### Available scripts
 
 | Command | Description |
 |---------|-------------|
@@ -147,7 +144,7 @@ FreshTrack deploys as an installable PWA on Railway with Railway Postgres as the
 
 Production URL: https://myfreshtrack.app (custom domain on the Railway app service)
 
-### Environment Variables
+### Environment variables
 
 See `.env.example` for the full template. Required in production:
 
@@ -161,7 +158,7 @@ See `.env.example` for the full template. Required in production:
 - `EMAIL_FROM` - optional sender, defaults to `FreshTrack <reminders@myfreshtrack.app>`; must be on a domain verified in Resend
 - `REMINDER_SCHEDULER` - optional; `off` stops the in-process reminder scheduler
 
-### Deploy Steps
+### Deploy steps
 
 1. Create a Railway project linked to this repo.
 2. Add a Railway Postgres service.
@@ -272,7 +269,7 @@ The active Drizzle schema includes pantry tables (`categories`, `items`), recipe
 
 Local development uses the `DATABASE_URL` in `.env.local`, usually a local Postgres database or a Railway-provided development connection string. Production uses Railway Postgres through the same Drizzle Postgres driver.
 
-## API Endpoints
+## API endpoints
 
 Most application routes are protected by middleware and require an authenticated session. Auth routes and the login route are public.
 
