@@ -1,5 +1,4 @@
-// Curated Unsplash food photography mapped to food items and categories.
-// Each URL uses Unsplash's CDN with crop parameters for consistency.
+// Unsplash photos mapped to food items and categories, cropped by the CDN.
 
 const u = (id: string, w = 400, h = 400) =>
   `https://images.unsplash.com/${id}?w=${w}&h=${h}&fit=crop&auto=format&q=80`;
@@ -230,10 +229,8 @@ export function getRecipeHeroImage(name: string): string {
 }
 
 /**
- * Editorial hero image for the dashboard weekly ledger: a prepared healthy meal
- * on a rustic table. Intentionally distinct from the marketing landing hero
- * (leafy greens) so the app and landing pages don't echo, and a warm,
- * full-bleed crop that blends with the sage ledger panel.
+ * The dashboard hero photo: a prepared meal on a table. Deliberately not the
+ * leafy greens photo the landing page uses.
  */
 export function getDashboardHeroImage(): string {
   return u("photo-1490645935967-10de6ba17061", 1500, 1200);

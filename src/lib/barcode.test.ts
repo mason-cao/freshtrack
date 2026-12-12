@@ -6,7 +6,7 @@ import {
 } from "./barcode";
 
 describe("sanitizeBarcode", () => {
-  it("accepts retail barcodes of 8–14 digits", () => {
+  it("accepts retail barcodes of 8-14 digits", () => {
     expect(sanitizeBarcode("0123456789012")).toBe("0123456789012"); // EAN-13
     expect(sanitizeBarcode("036000291452")).toBe("036000291452"); // UPC-A
     expect(sanitizeBarcode("96385074")).toBe("96385074"); // EAN-8

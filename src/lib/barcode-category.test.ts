@@ -26,7 +26,7 @@ describe("mapCategoryTagsToCategoryId", () => {
   });
 
   it("does not match substrings inside unrelated words", () => {
-    // "tea" is inside "steaks"; "oil" is inside "boiled" — neither should match.
+    // "tea" is inside "steaks"; "oil" is inside "boiled". Neither should match.
     expect(mapCategoryTagsToCategoryId(["steaks", "boiled foods"])).not.toBe(ID["Beverages"]);
     expect(mapCategoryTagsToCategoryId(["boiled foods"])).not.toBe(ID["Condiments"]);
   });

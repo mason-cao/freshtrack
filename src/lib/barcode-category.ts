@@ -61,8 +61,8 @@ const CATEGORY_RULES: CategoryRule[] = [
   }, // Snacks
 ];
 
-// Whole-word match with prefix tolerance so plurals ("yogurt" → "yogurts") and
-// compounds ("ham" → "hamburger") match, while substrings of unrelated words
+// Whole-word match with prefix tolerance so plurals ("yogurt" -> "yogurts") and
+// compounds ("ham" -> "hamburger") match, while substrings of unrelated words
 // ("tea" in "steak", "oil" in "boiled") do not. Multi-word keywords match as a
 // substring of the tag since the spaces already bound them.
 function tagMatchesKeyword(tag: string, keyword: string): boolean {

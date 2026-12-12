@@ -15,7 +15,7 @@ describe("MetricCards", () => {
       )
     );
 
-    expect(html).toMatch(/>—</);
+    expect(html).toMatch(/>-</);
     expect(html).not.toMatch(/>100</);
     expect(html).not.toMatch(/>%</);
     expect(html).toContain("Early days");

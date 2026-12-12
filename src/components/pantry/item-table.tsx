@@ -62,14 +62,14 @@ export function ItemTable({ items, onAction }: ItemTableProps) {
                       {item.categoryName}
                     </Badge>
                   ) : (
-                    <span className="text-sm text-stone-400">—</span>
+                    <span className="text-sm text-stone-400">-</span>
                   )}
                 </td>
                 <td className="px-4 xl:px-5 py-3 text-sm text-stone-600">
                   {item.quantity} {item.unit}
                 </td>
                 <td className="px-4 xl:px-5 py-3 text-sm text-stone-400">
-                  {item.purchaseDate ? formatDate(item.purchaseDate) : "—"}
+                  {item.purchaseDate ? formatDate(item.purchaseDate) : "-"}
                 </td>
                 <td className="px-4 xl:px-5 py-3">
                   <div className="min-w-[150px]">

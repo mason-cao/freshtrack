@@ -191,7 +191,7 @@ export function AddItemDialog({
 
           {lastAdded && (
             <p role="status" className="rounded-lg bg-sage-50 px-3 py-2 text-xs text-sage-700">
-              Added “{lastAdded}”. Add the next item.
+              Added &quot;{lastAdded}&quot;. Add the next item.
             </p>
           )}
 

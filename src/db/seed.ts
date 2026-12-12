@@ -31,16 +31,16 @@ runScript(async () => {
     name: "FreshTrack Dev",
     email: DEV_USER_EMAIL,
   });
-  console.log(`  ✓ Dev user seeded (${DEV_USER_EMAIL})`);
+  console.log(`  Dev user seeded (${DEV_USER_EMAIL})`);
 
   await db.insert(schema.categories).values([...categorySeedData]);
   await syncIdSequence("categories");
-  console.log("  ✓ Categories seeded");
+  console.log("  Categories seeded");
 
   await db
     .insert(schema.items)
     .values(itemsData.map((item) => ({ ...item, userId: DEV_BYPASS_USER_ID })));
-  console.log("  ✓ Items seeded");
+  console.log("  Items seeded");
 
   for (const { ingredients, ...recipe } of recipesData) {
     const [row] = await db
@@ -51,12 +51,12 @@ runScript(async () => {
       .insert(schema.recipeIngredients)
       .values(ingredients.map((ingredient) => ({ ...ingredient, recipeId: row.id })));
   }
-  console.log("  ✓ Recipes seeded");
+  console.log("  Recipes seeded");
 
   await db
     .insert(schema.wasteLog)
     .values(wasteLogData.map((entry) => ({ ...entry, userId: DEV_BYPASS_USER_ID })));
-  console.log("  ✓ Waste log seeded");
+  console.log("  Waste log seeded");
 
-  console.log("Done! Database seeded successfully.");
+  console.log("Done. Database seeded.");
 });

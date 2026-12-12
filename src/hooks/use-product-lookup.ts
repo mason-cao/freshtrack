@@ -38,7 +38,7 @@ export function useProductLookup(open: boolean) {
       if (product.found) {
         apply(product);
         setNote({ tone: "ok", text: product.name
-          ? `Prefilled “${product.name}”. Review and save.`
+          ? `Prefilled "${product.name}". Review and save.`
           : "Prefilled from the scanned product. Review and save." });
       } else {
         setNote({ tone: "warn", text: "We couldn't find that product. Add the details below." });

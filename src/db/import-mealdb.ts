@@ -1,7 +1,7 @@
 // One-time bulk import of TheMealDB's free catalog into our recipes tables.
 // Idempotent: recipes are upserted on externalId and their ingredient rows are
-// replaced, so re-running doesn't duplicate. Production-safe — no destructive
-// reset, recipes are inserted as global (userId: null). Requires the
+// replaced, so re-running doesn't duplicate. Production-safe: no destructive
+// reset, and recipes are inserted as global (userId: null). Requires the
 // external_id unique constraint (migration 0003) to be applied first.
 //
 //   npm run db:import:recipes

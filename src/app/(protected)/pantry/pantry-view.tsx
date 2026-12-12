@@ -154,7 +154,7 @@ export function PantryView({ initialItems }: { initialItems?: PantryItem[] }) {
                 </Button>
               }
               title="Clear your pantry?"
-              description="This permanently deletes all your pantry items — active, consumed, and wasted. Your Stats history is kept. This can't be undone."
+              description="This permanently deletes every item in your pantry, including ones marked consumed or wasted. Your Stats history is kept. This can't be undone."
               confirmLabel="Clear pantry"
               pendingLabel="Clearing…"
               onConfirm={handleClearPantry}

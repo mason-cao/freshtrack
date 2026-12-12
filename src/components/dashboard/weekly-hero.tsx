@@ -57,7 +57,6 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
       transition={{ type: "spring", stiffness: 260, damping: 30, delay: 0.05 }}
       className="relative isolate overflow-hidden rounded-3xl text-sage-50 shadow-warm-lg ring-1 ring-inset ring-white/10"
     >
-      {/* Full-bleed photo — the panel is composed on top of the picture */}
       <Image
         src={heroImage}
         alt="A fresh, healthy meal on a rustic table"
@@ -68,15 +67,14 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
         quality={90}
       />
 
-      {/* Sage wash that multiplies into the photo, tying it to the app palette */}
+      {/* Sage tint over the photo */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none mix-blend-multiply"
         style={{ background: "rgba(82, 122, 82, 0.30)" }}
       />
 
-      {/* Directional scrim: opaque sage behind the copy, dissolving to reveal
-          the photo on the right so the panel and picture read as one surface */}
+      {/* Solid behind the copy, fading out to show the photo on the right */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -86,7 +84,7 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
         }}
       />
 
-      {/* Bottom lift so the stat strip stays legible across the full width */}
+      {/* Darkens the bottom so the stats stay readable */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -96,7 +94,7 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
         }}
       />
 
-      {/* Soft ambient light from upper-left, reads as window light */}
+      {/* Light from the upper left */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -106,7 +104,7 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
         }}
       />
 
-      {/* Corner vignette for grounded depth */}
+      {/* Vignette */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none"
@@ -116,7 +114,7 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
         }}
       />
 
-      {/* Grain texture, blended at low strength */}
+      {/* Grain */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none opacity-[0.06] mix-blend-overlay"
@@ -134,7 +132,7 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
               className="num font-bold leading-[0.82] tracking-[-0.035em] text-warm-white text-[clamp(4.25rem,12vw,7.5rem)] [text-shadow:0_2px_24px_rgba(16,28,16,0.45)]"
             >
-              {useRate === null ? "—" : <AnimatedNumber value={useRate} />}
+              {useRate === null ? "-" : <AnimatedNumber value={useRate} />}
             </motion.span>
             {useRate !== null && (
               <span className="pb-3 text-3xl font-semibold text-warm-white/55">%</span>
@@ -143,12 +141,11 @@ export function WeeklyHero({ used, wasted, saved, periodLabel, periodPhrase }: W
 
           <p className="mt-3 max-w-md text-base leading-7 text-warm-white/90 xl:text-lg xl:leading-8 [text-shadow:0_1px_12px_rgba(16,28,16,0.5)]">
             {useRate !== null
-              ? `of what you logged ${periodPhrase} became meals, not waste.`
+              ? `of what you logged ${periodPhrase} was used.`
               : "Mark items used or wasted to start your ledger."}
           </p>
         </div>
 
-        {/* Frosted-glass stat strip — the photo shows softly through it */}
         <div className="grid max-w-lg grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/[0.12] bg-white/[0.07] shadow-[0_10px_34px_rgba(14,22,14,0.28)] backdrop-blur-md">
           <Stat label="Used" value={used} />
           <Stat label="Wasted" value={wasted} />

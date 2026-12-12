@@ -63,7 +63,7 @@ export function AppShell({
   }
 
   const eraseHistoryDescription =
-    "This permanently clears your Stats history — your used, wasted, and saved totals and trends — and removes your consumed and wasted item records. Your active pantry and sign-in are kept. This can't be undone.";
+    "This permanently clears your Stats history (used, wasted, and saved totals and trends) and removes your consumed and wasted item records. Your active pantry and sign-in are kept. This can't be undone.";
 
   return (
     <MotionConfig reducedMotion="user">

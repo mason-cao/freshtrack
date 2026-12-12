@@ -59,8 +59,8 @@ describe("GrowthSections", () => {
   });
 
   it("renders retention cells with counts and leaves unreached weeks blank", () => {
-    expect(content).toContain("Aug 31 2 50% 1/2 0% 0/2 — — — —");
-    expect(content).toContain("Sep 21 1 — — — — — —");
+    expect(content).toContain("Aug 31 2 50% 1/2 0% 0/2 - - - -");
+    expect(content).toContain("Sep 21 1 - - - - - -");
   });
 
   it("ranks sign-up sources and landing pages", () => {

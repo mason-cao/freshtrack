@@ -23,7 +23,7 @@ const NOT_FOUND: ProductLookupResult = {
 // User-Agent that includes a contact URL.
 const OFF_USER_AGENT = `FreshTrack/1.0 (${PRODUCTION_SITE_URL})`;
 
-// Only the fields the normalizer reads — keeps the OFF payload small.
+// Only the fields the normalizer reads, to keep the OFF payload small.
 const OFF_FIELDS = [
   "product_name",
   "product_name_en",
@@ -56,7 +56,7 @@ async function lookupOpenFoodFacts(barcode: string): Promise<ProductLookupResult
       next: { revalidate: 86400 },
     });
   } catch {
-    return NOT_FOUND; // timeout or network error — let the user type it in
+    return NOT_FOUND; // timeout or network error: let the user type it in
   }
 
   if (!response.ok) return NOT_FOUND;
@@ -78,8 +78,7 @@ async function lookupOpenFoodFacts(barcode: string): Promise<ProductLookupResult
 
 // Best-effort secondary source for products Open Food Facts doesn't know. The
 // keyless trial endpoint is not food-specific (~100 req/day shared), so we take
-// the name only and fail silently — it just rescues a name the user would
-// otherwise type by hand.
+// the name only and fail silently. At worst the user types the name by hand.
 async function lookupUpcItemDb(barcode: string): Promise<ProductLookupResult> {
   const url = `https://api.upcitemdb.com/prod/trial/lookup?upc=${barcode}`;
 

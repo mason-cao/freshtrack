@@ -12,7 +12,7 @@ import {
 
 const SORT_OPTIONS: { value: "relevance" | "name"; label: string }[] = [
   { value: "relevance", label: "Best match" },
-  { value: "name", label: "A–Z" },
+  { value: "name", label: "A-Z" },
 ];
 
 // Radix Select has no null value, so a sentinel stands in for "no filter".

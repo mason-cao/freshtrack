@@ -15,7 +15,7 @@ interface RecipeCardProps {
 
 export function RecipeCard({ recipe, onSelect, isUseItUp }: RecipeCardProps) {
   const totalTime = (recipe.prepTimeMinutes || 0) + (recipe.cookTimeMinutes || 0);
-  // Prefer the imported catalog's real photo; fall back to the curated mapping.
+  // Use the imported recipe's own photo, or a stock one if it has none.
   const imageUrl = recipe.imageUrl || getRecipeImage(recipe.name);
 
   return (

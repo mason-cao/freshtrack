@@ -6,8 +6,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Pull a product name out of a UPCitemdb trial response. This source is not
- * food-specific, so we only ever take the title — it rescues a name when Open
- * Food Facts has no entry. Any unexpected shape or empty result yields null.
+ * food-specific, so we only take the title, for when Open Food Facts has no
+ * entry. Any unexpected shape or empty result yields null.
  */
 export function parseUpcItemDbName(payload: unknown): string | null {
   if (!isRecord(payload) || !Array.isArray(payload.items)) return null;

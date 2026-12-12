@@ -41,5 +41,5 @@ export function formatDateTime(value: string): string {
 }
 
 export function formatPercent(value: number | null): string {
-  return value === null ? "—" : `${value}%`;
+  return value === null ? "-" : `${value}%`;
 }

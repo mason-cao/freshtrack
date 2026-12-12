@@ -97,7 +97,7 @@ describe("AddItemDialog saving", () => {
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
     expect(input('input[id$="-name"]').value).toBe("");
     expect(document.activeElement).toBe(input('input[id$="-name"]'));
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Added “Milk”");
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Added "Milk"');
 
     await fillAndClick("Eggs", "Save & add another");
     expect(posted).toHaveLength(2);

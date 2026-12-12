@@ -104,14 +104,13 @@ export function StatsView({ initialStats }: { initialStats?: StatsSummary }) {
     useRate === null
       ? "Mark items used or wasted to start your ledger."
       : useRate >= 85
-        ? "Most of what you logged became meals, not waste."
+        ? "You used most of what you logged."
         : useRate >= 65
-          ? "More than half of your logged food found a meal."
+          ? "You used more than half of what you logged."
           : "There's room to use more of what you log.";
 
   return (
     <div className="space-y-6 xl:space-y-8">
-      {/* Editorial hero */}
       <motion.section
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -138,7 +137,7 @@ export function StatsView({ initialStats }: { initialStats?: StatsSummary }) {
                 }}
                 className="num font-bold leading-[0.85] tracking-[-0.03em] text-stone-900 text-[clamp(3.5rem,9vw,6rem)]"
               >
-                {useRate === null ? "—" : <AnimatedNumber value={useRate} />}
+                {useRate === null ? "-" : <AnimatedNumber value={useRate} />}
               </motion.span>
               {useRate !== null && (
                 <span className="pb-3 text-3xl font-semibold text-stone-400">
@@ -181,7 +180,6 @@ export function StatsView({ initialStats }: { initialStats?: StatsSummary }) {
           </div>
         </div>
 
-        {/* Hairline + inline ledger row */}
         <div className="mt-8 border-t border-warm-100 pt-6 xl:mt-10 xl:pt-7">
           <motion.dl
             variants={container}
@@ -237,7 +235,6 @@ export function StatsView({ initialStats }: { initialStats?: StatsSummary }) {
         </div>
       </motion.section>
 
-      {/* Charts */}
       <motion.div
         variants={container}
         initial="hidden"

@@ -14,7 +14,7 @@ const RETENTION_SHADES = [
   "bg-sage-600 text-white",
   "bg-sage-700 text-white",
 ];
-const RETENTION_LEGEND = ["0%", "<15%", "15–29%", "30–44%", "45–59%", "60–79%", "80%+"];
+const RETENTION_LEGEND = ["0%", "<15%", "15-29%", "30-44%", "45-59%", "60-79%", "80%+"];
 
 export function RetentionTable({ rows }: { rows: RetentionRow[] }) {
   return (
@@ -22,7 +22,7 @@ export function RetentionTable({ rows }: { rows: RetentionRow[] }) {
       id="retention-title"
       icon={Repeat}
       title="Retention by sign-up week"
-      description="Share of each week's sign-ups who were active N weeks after joining (week 1 is days 7–13). A week stays blank until someone in that group has lived through it, and only those people are counted."
+      description="Share of each week's sign-ups who were active N weeks after joining (week 1 is days 7-13). A week stays blank until someone in that group has lived through it, and only those people are counted."
     >
       {rows.length === 0 ? (
         <EmptyNote>No sign-ups in the last 8 weeks yet.</EmptyNote>
@@ -66,7 +66,7 @@ export function RetentionTable({ rows }: { rows: RetentionRow[] }) {
                         </td>
                       ) : (
                         <td key={index} className="h-12 min-w-14 text-center text-stone-400">
-                          —
+                          -
                         </td>
                       )
                     )}

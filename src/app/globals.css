@@ -13,8 +13,7 @@
   --color-sage-800: #1f301f;
   --color-sage-900: #101910;
 
-  /* Warm Neutrals — canvas is deeper, cards are lighter,
-     so surfaces actually lift off the page. */
+  /* Warm neutrals. The page is darker than the cards so cards stand out. */
   --color-cream: #fbf5e6;
   --color-warm-white: #fffdf7;
   --color-warm-50: #f3ead8;
@@ -36,8 +35,7 @@
   --color-background: #fbf5e6;
   --color-text-primary: #292524;
 
-  /* Shadows — warmer, slightly stronger so lift is visible
-     on the deeper cream canvas. */
+  /* Shadows, tinted brown to show up on the cream background. */
   --shadow-warm-sm: 0 1px 4px rgba(120, 95, 50, 0.08);
   --shadow-warm: 0 2px 14px rgba(120, 95, 50, 0.10);
   --shadow-warm-lg: 0 14px 40px rgba(120, 95, 50, 0.14);
@@ -55,8 +53,7 @@
     color: var(--color-text-primary);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Paper grain — fixed, low-opacity warm noise tile.
-       Adds tactile depth without color shift. */
+    /* Paper grain: a low-opacity noise tile. */
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch' seed='4'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.33 0 0 0 0 0.18 0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.4'/></svg>");
     background-size: 180px 180px;
     background-blend-mode: multiply;
@@ -68,8 +65,7 @@
     font-variant-numeric: tabular-nums lining-nums;
   }
 
-  /* Editorial eyebrow label — used above display numbers
-     and section heads for the "kitchen ledger" voice. */
+  /* Small uppercase label above headings and large numbers. */
   .eyebrow {
     font-size: 11px;
     font-weight: 600;
@@ -78,8 +74,7 @@
     text-transform: uppercase;
   }
 
-  /* Hairline horizontal rule that slides in left-to-right
-     on first paint. Used in ledger spreads. */
+  /* Horizontal rule that draws in from the left on first paint. */
   .hairline {
     height: 1px;
     background-color: var(--color-warm-100);
@@ -88,7 +83,6 @@
   }
 }
 
-/* Animation Keyframes */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
@@ -110,7 +104,6 @@
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-shimmer,
   .hairline {
@@ -124,7 +117,6 @@
   }
 }
 
-/* Focus Styles */
 @layer base {
   :focus-visible {
     outline: 2px solid var(--color-sage-500);

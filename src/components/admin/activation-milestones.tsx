@@ -4,7 +4,7 @@ import { percentOf } from "@/lib/growth-analytics";
 import { formatNumber, formatPercent } from "./format";
 import { EmptyNote, SectionCard } from "./section-card";
 
-// Ordinal sage ramp (validated light→dark): deeper milestones read darker.
+// Ordinal sage ramp (light to dark): deeper milestones read darker.
 const MILESTONE_FILLS = ["bg-sage-300", "bg-sage-400", "bg-sage-500", "bg-sage-600", "bg-sage-700"];
 
 function MeterRow({

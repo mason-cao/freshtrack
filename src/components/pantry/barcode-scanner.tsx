@@ -31,7 +31,7 @@ export function BarcodeScanner({ onDetected, onCancel }: BarcodeScannerProps) {
     event.preventDefault();
     const digits = manualValue.replace(/\D/g, "");
     if (!sanitizeBarcode(digits)) {
-      setManualError("Enter the 8–14 digit number printed beneath the barcode.");
+      setManualError("Enter the 8-14 digit number printed beneath the barcode.");
       return;
     }
     onDetected(digits);

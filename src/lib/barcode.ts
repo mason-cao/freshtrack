@@ -39,7 +39,7 @@ const MAX_CATEGORY_TAGS = 50;
 const MAX_PRODUCT_QUANTITY = 1_000_000;
 
 /**
- * Accept only plausible retail barcodes: digits, 8–14 long. Covers EAN-8,
+ * Accept only plausible retail barcodes: digits, 8-14 long. Covers EAN-8,
  * UPC-E (expanded), UPC-A (12), EAN-13 (13) and GTIN-14. Rejecting everything
  * else keeps untrusted path input from reaching the upstream fetch.
  */
@@ -140,7 +140,7 @@ function toPositiveNumber(value: unknown): number | null {
 /**
  * Parse the pack size. OFF best case gives a numeric `product_quantity` plus a
  * `product_quantity_unit`; otherwise we parse the freeform `quantity` string
- * ("500 g", "1,5 L"). We return the unit verbatim (lowercased) — the add-item
+ * ("500 g", "1,5 L"). We return the unit verbatim (lowercased); the add-item
  * UI decides how to map it onto its own unit list.
  */
 export function parseProductQuantity(

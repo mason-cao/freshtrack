@@ -41,7 +41,7 @@ export function WasteRateRing({ rate }: { rate: number | null }) {
         <span
           className={`num text-[42px] font-bold leading-none tracking-[-0.02em] xl:text-5xl ${centerColor}`}
         >
-          {rate === null ? "—" : <AnimatedNumber value={rate} suffix="%" />}
+          {rate === null ? "-" : <AnimatedNumber value={rate} suffix="%" />}
         </span>
         <span className="eyebrow mt-1.5 text-stone-500">Waste rate</span>
       </div>

@@ -36,7 +36,7 @@ function getUseRateQualifier(rate: number, hasHistory: boolean) {
 
 function getExpiringQualifier(count: number) {
   if (count === 0) return "All clear";
-  if (count <= 2) return "Small list, easy day";
+  if (count <= 2) return "A short list today";
   return "Plan a use-it-up meal";
 }
 
@@ -100,7 +100,7 @@ export function MetricCards({ items, useRate, expiringCount, hasHistory }: Metri
           <p className="eyebrow text-stone-500">Use rate</p>
           <div className="mt-4 flex items-baseline gap-1">
             <p className="num text-[44px] font-bold leading-[0.9] tracking-[-0.02em] text-stone-900 xl:text-[56px]">
-              {hasHistory ? useRate : "—"}
+              {hasHistory ? useRate : "-"}
             </p>
             {hasHistory && (
               <span className="text-2xl font-semibold text-stone-400">%</span>
