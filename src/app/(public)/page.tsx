@@ -7,12 +7,11 @@ import { LandingFaq } from "@/components/landing/landing-faq";
 import { LandingGuides } from "@/components/landing/landing-guides";
 import { LandingCta } from "@/components/landing/landing-cta";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { serializeJsonLd } from "@/lib/structured-data";
+import { jsonLdGraph, serializeJsonLd } from "@/lib/structured-data";
 import { siteUrl } from "@/lib/site-url";
 
-const structuredData = [
+const structuredData = jsonLdGraph([
   {
-    "@context": "https://schema.org",
     "@type": "Organization",
     name: "FreshTrack",
     url: siteUrl,
@@ -21,14 +20,12 @@ const structuredData = [
       "FreshTrack helps busy households reduce food waste, save money, and use what they already have.",
   },
   {
-    "@context": "https://schema.org",
     "@type": "WebSite",
     name: "FreshTrack",
     url: siteUrl,
     inLanguage: "en-US",
   },
   {
-    "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "FreshTrack",
     applicationCategory: "LifestyleApplication",
@@ -53,7 +50,7 @@ const structuredData = [
     ],
     isAccessibleForFree: true,
   },
-];
+]);
 
 export const metadata: Metadata = {
   // Absolute: the title already leads with the brand, so skip the root template.

@@ -14,7 +14,7 @@ import { LandingNav } from "@/components/landing/landing-nav";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { Reveal } from "@/components/landing/reveal";
 import { FaqAccordion } from "@/components/shared/faq-accordion";
-import { serializeJsonLd } from "@/lib/structured-data";
+import { jsonLdGraph, serializeJsonLd } from "@/lib/structured-data";
 import { siteUrl } from "@/lib/site-url";
 
 interface PageProps {
@@ -58,7 +58,6 @@ function buildStructuredData(food: FoodPageData) {
   const url = `${siteUrl}/foods/${food.slug}`;
 
   const breadcrumb = {
-    "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       {
@@ -83,7 +82,6 @@ function buildStructuredData(food: FoodPageData) {
   };
 
   const howTo = {
-    "@context": "https://schema.org",
     "@type": "HowTo",
     name: `How to store ${food.displayName.toLowerCase()}`,
     description: food.intro,
@@ -95,7 +93,6 @@ function buildStructuredData(food: FoodPageData) {
   };
 
   const faqPage = {
-    "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: food.faqs.map((f) => ({
       "@type": "Question",
@@ -104,7 +101,7 @@ function buildStructuredData(food: FoodPageData) {
     })),
   };
 
-  return [breadcrumb, howTo, faqPage];
+  return jsonLdGraph([breadcrumb, howTo, faqPage]);
 }
 
 export default async function FoodPage({ params }: PageProps) {
