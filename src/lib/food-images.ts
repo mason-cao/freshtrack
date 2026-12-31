@@ -153,7 +153,7 @@ const foodImageMap: Record<string, string> = {
   pesto: u("photo-1540189549336-e6e99c3679fe"),
 
   // ─── Recipe hero images ──────────────────────────────────
-  "stir fry": u("photo-1512058564366-18510be2db87", 600, 400),
+  "stir fry": u("photo-1512058564366-18510be2db19", 600, 400),
   parfait: u("photo-1488477181946-6428a0291777", 600, 400),
   "grilled cheese": u("photo-1528735602780-2552fd46c7af", 600, 400),
   quesadilla: u("photo-1565299585323-38d6b0865b47", 600, 400),
