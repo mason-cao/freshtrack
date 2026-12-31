@@ -188,7 +188,7 @@ Emails include `List-Unsubscribe` one-click headers pointing at `/api/reminders/
 
 ### Error reporting
 
-Production errors go to Sentry: server render and route handler errors through `onRequestError` in `src/instrumentation.ts`, browser errors through `src/instrumentation-client.ts`, and failed reminder runs or sends from the scheduler. The DSN lives in `src/lib/sentry.ts`, and its ingest origin is allowed in the CSP's `connect-src`. Reporting is disabled outside production. Stack traces are minified until source map upload is set up with a `SENTRY_AUTH_TOKEN`.
+Production errors go to Sentry: server render and route handler errors through `onRequestError` in `src/instrumentation.ts`, browser errors from the app's own bundles through `src/instrumentation-client.ts`, and failed reminder runs or sends from the scheduler. The DSN lives in `src/lib/sentry.ts`, and its ingest origin is allowed in the CSP's `connect-src`. Reporting is disabled outside production. Stack traces are minified until source map upload is set up with a `SENTRY_AUTH_TOKEN`.
 
 ### Database backups
 

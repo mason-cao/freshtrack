@@ -12,3 +12,11 @@ export const sentryOptions = {
   enabled: process.env.NODE_ENV === "production",
   sendDefaultPii: false,
 };
+
+export const browserSentryOptions = {
+  ...sentryOptions,
+  // Only errors thrown by the app's own bundles. Google Translate, in-app
+  // browsers, and extensions run scripts in the page too, and their errors
+  // can't be fixed here.
+  allowUrls: [/\/_next\/static\//],
+};
