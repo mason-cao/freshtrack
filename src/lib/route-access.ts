@@ -27,3 +27,8 @@ export function isStaticPublicPath(pathname: string): boolean {
     (path) => pathname === path || pathname.startsWith(`${path}/`)
   );
 }
+
+/** Sign-in is the only page with a form action; every other post goes to an API route. */
+export function acceptsPost(pathname: string): boolean {
+  return pathname === "/login" || pathname.startsWith("/api/");
+}

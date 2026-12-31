@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPublicPath, isStaticPublicPath } from "./route-access";
+import { acceptsPost, isPublicPath, isStaticPublicPath } from "./route-access";
 
 describe("isPublicPath", () => {
   it("allows public marketing, auth, and legal routes", () => {
@@ -40,5 +40,15 @@ describe("isStaticPublicPath", () => {
     expect(isStaticPublicPath("/app")).toBe(false);
     expect(isStaticPublicPath("/api/analytics")).toBe(false);
     expect(isStaticPublicPath("/unsubscribe")).toBe(false);
+  });
+});
+
+describe("acceptsPost", () => {
+  it("allows only the sign-in page and API routes", () => {
+    expect(acceptsPost("/login")).toBe(true);
+    expect(acceptsPost("/api/items")).toBe(true);
+    expect(acceptsPost("/")).toBe(false);
+    expect(acceptsPost("/loginx")).toBe(false);
+    expect(acceptsPost("/pantry")).toBe(false);
   });
 });

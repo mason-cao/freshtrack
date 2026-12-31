@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import type { NextAuthRequest } from "next-auth";
 import { authConfig } from "@/auth.config";
 import { isAuthDevBypassEnabled } from "@/lib/dev-bypass";
-import { isPublicPath, isStaticPublicPath } from "@/lib/route-access";
+import { acceptsPost, isPublicPath, isStaticPublicPath } from "@/lib/route-access";
 import { buildContentSecurityPolicy } from "@/lib/security-headers";
 import type { NextFetchEvent, NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -58,6 +58,12 @@ const authenticatedProxy = auth((req: NextAuthRequest, _event: NextFetchEvent) =
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
+  // Next treats any form post to a page as a server action and throws when it
+  // can't parse the body, so bots posting to random URLs would show up as errors.
+  if (request.method === "POST" && !acceptsPost(pathname)) {
+    return new NextResponse(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+
   // Public routes do not need Auth.js middleware. Keeping them outside the
   // wrapper avoids session parsing and auth cookies on anonymous page views.
   if (isPublicPath(pathname)) {
@@ -83,5 +89,11 @@ export const config = {
     // would also let dotted API paths (e.g. /api/products/12.34) bypass auth.
     // Match all of /api explicitly so every API request is authenticated.
     "/api/:path*",
+    // Posts that Next would run as server actions, on dotted paths too.
+    {
+      source: "/:path*",
+      has: [{ type: "header", key: "content-type", value: "multipart/form-data.*" }],
+    },
+    { source: "/:path*", has: [{ type: "header", key: "next-action" }] },
   ],
 };
